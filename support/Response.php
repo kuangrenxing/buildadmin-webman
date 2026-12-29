@@ -17,8 +17,11 @@ namespace support;
 /**
  * Class Response
  * @package support
+ *
+ * 继承 think\Response 兼容层，使 response() 助手返回的响应满足 ThinkPHP 类型约束，
+ * 并支持 header(array)/contentType()/options() 等 ThinkPHP 风格调用。
  */
-class Response extends \Webman\Http\Response
+class Response extends \think\Response
 {
 
 }

@@ -6,3 +6,6 @@
 .env
 /tests/tmp
 /tests/.phpunit.result.cache
+/.agents
+/.workbuddy-ai
+/public/install.lock

@@ -15,12 +15,23 @@
 use support\Request;
 
 return [
-    'debug' => true,
+    'debug' => (bool)env('app_debug', true),
     'error_reporting' => E_ALL,
-    'default_timezone' => 'Asia/Shanghai',
+    'default_timezone' => env('app.default_timezone', 'Asia/Shanghai'),
     'request_class' => Request::class,
     'public_path' => base_path() . DIRECTORY_SEPARATOR . 'public',
     'runtime_path' => base_path(false) . DIRECTORY_SEPARATOR . 'runtime',
     'controller_suffix' => 'Controller',
     'controller_reuse' => false,
+
+    // ===== BuildAdmin 应用配置（兼容 config/app.php 中的读取） =====
+    'app_host' => env('app.host', ''),
+    'app_namespace' => '',
+    'with_route' => true,
+    'default_app' => 'api',
+    'app_map' => [],
+    'domain_bind' => [],
+    'deny_app_list' => ['common'],
+    'error_message' => '页面错误！请稍后再试～',
+    'show_error_msg' => false,
 ];

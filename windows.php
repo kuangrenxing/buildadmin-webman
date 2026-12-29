@@ -5,20 +5,13 @@
 chdir(__DIR__);
 require_once __DIR__ . '/vendor/autoload.php';
 
-use Dotenv\Dotenv;
 use support\App;
 use Workerman\Worker;
 
 ini_set('display_errors', 'on');
 error_reporting(E_ALL);
 
-if (class_exists('Dotenv\Dotenv') && file_exists(base_path() . '/.env')) {
-    if (method_exists('Dotenv\Dotenv', 'createUnsafeImmutable')) {
-        Dotenv::createUnsafeImmutable(base_path())->load();
-    } else {
-        Dotenv::createMutable(base_path())->load();
-    }
-}
+// .env 由 app/compat.php 的 env() 按 BuildAdmin 的 [SECTION] 格式解析，无需 Dotenv
 
 App::loadAllConfig(['route']);
 

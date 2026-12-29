@@ -17,8 +17,10 @@ namespace support;
 /**
  * Class Request
  * @package support
+ *
+ * 继承 think\Request 兼容层，为 BuildAdmin 源码提供 ThinkPHP 风格请求 API。
  */
-class Request extends \Webman\Http\Request
+class Request extends \think\Request
 {
 
 }

@@ -12,4 +12,13 @@
  * @license   http://www.opensource.org/licenses/mit-license.php MIT License
  */
 
-return [];
+/**
+ * 全局中间件
+ * BuildAdmin 的 ThinkPHP 风格中间件链由 app\middleware\ThinkPipeline 统一驱动：
+ * Throttle → AllowCrossDomain → AdminLog（仅 admin）→ LoadLangPack
+ */
+return [
+    '' => [
+        \app\middleware\ThinkPipeline::class,
+    ],
+];
