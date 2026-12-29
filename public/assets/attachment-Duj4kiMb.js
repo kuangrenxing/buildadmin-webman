@@ -1,0 +1,1 @@
+import{A as e}from"./config-CXWELy34.js";var t=(t,n,r)=>[`gif`,`jpg`,`jpeg`,`bmp`,`png`,`webp`].includes(r)?t.full_url:e(r);export{t};
