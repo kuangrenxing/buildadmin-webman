@@ -1,0 +1,56 @@
+# BuildAdmin Webman - Nginx 反向代理示例
+# 将 server_name 和 root 改为实际值后，放入 nginx 的 conf.d 或 sites-available
+# 前端已构建到 public/index.html 与 public/assets/，由 try_files 优先服务静态文件
+
+upstream webman {
+    server 127.0.0.1:8787;
+    keepalive 10240;
+}
+
+server {
+    server_name 你的域名;
+    listen 80;
+    access_log off;
+    root /path/to/buildadmin-webman/public;
+
+    location / {
+        try_files $uri $uri/ @proxy;
+    }
+
+    # WEB 终端与安装向导使用 SSE（text/event-stream），需关闭代理缓冲
+    location ~ ^/(admin/ajax/terminal|api/install/terminal)$ {
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 3600s;
+        chunked_transfer_encoding off;
+        proxy_pass http://webman;
+    }
+
+    location @proxy {
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_pass http://webman;
+    }
+
+    location ~ \.php$ {
+        return 404;
+    }
+
+    location ~ ^/\.well-known/ {
+        allow all;
+    }
+
+    location ~ /\. {
+        return 404;
+    }
+}
