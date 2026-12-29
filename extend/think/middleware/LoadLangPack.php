@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace think\middleware;
+
+use think\Lang;
+use Webman\MiddlewareInterface;
+use Webman\Http\Request;
+use Webman\Http\Response;
+
+/**
+ * ThinkPHP LoadLangPack 中间件兼容实现（Webman 中间件）
+ */
+class LoadLangPack implements MiddlewareInterface
+{
+    public function process(Request $request, callable $handler): Response
+    {
+        $config = config('lang', []);
+        if (!is_array($config)) {
+            $config = [];
+        }
+
+        $allowList = $config['allow_lang_list'] ?? ['zh-cn', 'en'];
+        $default   = $config['default_lang'] ?? 'zh-cn';
+        $headerVar = $config['header_var'] ?? 'think-lang';
+        $detectVar = $config['detect_var'] ?? 'lang';
+
+        $lang = $request->header($headerVar);
+        if (!$lang) {
+            $lang = $request->get($detectVar);
+        }
+        if (!$lang || !in_array($lang, $allowList, true)) {
+            $lang = $default;
+        }
+
+        Lang::reset();
+        Lang::setLangSet((string)$lang);
+
+        $path = trim((string)$request->path(), '/');
+        $app  = explode('/', $path)[0] ?? '';
+        if (in_array($app, ['admin', 'api'], true)) {
+            Lang::load(app_path() . DIRECTORY_SEPARATOR . $app . '/lang/' . $lang . '.php');
+        }
+
+        return $handler($request);
+    }
+}
