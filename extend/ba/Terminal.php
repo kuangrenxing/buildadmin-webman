@@ -201,8 +201,11 @@ class Terminal
             return $response;
         }
         $this->connection = $connection;
+        $request          = request();
 
-        \Workerman\Timer::add(0.001, function () use ($authentication) {
+        \Workerman\Timer::add(0.001, function () use ($authentication, $request, $connection) {
+            // Webman 在发送响应后会销毁请求上下文，这里为延迟回调重新绑定当前请求
+            \support\Context::set(\Webman\Http\Request::class, $request);
             try {
                 $this->runExec($authentication);
             } catch (HttpResponseException) {
@@ -216,6 +219,7 @@ class Terminal
                 $this->connection = null;
                 $this->process && proc_close($this->process);
                 $this->process = false;
+                \support\Context::destroy();
                 $connection->close();
             }
         }, [], false);
