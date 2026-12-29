@@ -20,6 +20,10 @@ return [
     'locale' => 'zh_CN',
     // Fallback language
     'fallback_locale' => ['zh_CN', 'en'],
-    // Folder where language files are stored
-    'path' => base_path() . '/resource/translations',
+    // Folder where language files are stored（含 BuildAdmin app 语言包）
+    'path' => [
+        base_path() . '/resource/translations',
+        base_path() . '/app/api/lang',
+        base_path() . '/app/admin/lang',
+    ],
 ];
