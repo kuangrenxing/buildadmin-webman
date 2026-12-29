@@ -26,9 +26,25 @@ class Manage
     public const DISABLE                = 6;
 
     /**
-     * @var ?Manage 对象实例
+     * 初始化
+     *
+     * Webman 常驻内存：每次返回独立实例，避免静态单例持有请求级模块 uid 与目录状态。
+     * @access public
+     * @param string $uid
+     * @return Manage
      */
-    protected static ?Manage $instance = null;
+    /**
+     * 初始化
+     *
+     * Webman 常驻内存：每次返回独立实例，避免静态单例持有请求级模块 uid 与目录状态。
+     * @access public
+     * @param string $uid
+     * @return Manage
+     */
+    public static function instance(string $uid = ''): Manage
+    {
+        return new static($uid);
+    }
 
     /**
      * @var string 安装目录
@@ -49,20 +65,6 @@ class Manage
      * @var string 模板根目录
      */
     protected string $modulesDir;
-
-    /**
-     * 初始化
-     * @access public
-     * @param string $uid
-     * @return Manage
-     */
-    public static function instance(string $uid = ''): Manage
-    {
-        if (is_null(self::$instance)) {
-            self::$instance = new static($uid);
-        }
-        return self::$instance->setModuleUid($uid);
-    }
 
     public function __construct(string $uid)
     {

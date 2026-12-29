@@ -8,12 +8,6 @@ namespace ba;
 class Tree
 {
     /**
-     * 实例
-     * @var ?Tree
-     */
-    protected static ?Tree $instance = null;
-
-    /**
      * 生成树型结构所需修饰符号
      * @var array
      */
@@ -25,19 +19,16 @@ class Tree
      */
     protected array $children = [];
 
-
     /**
      * 初始化
+     *
+     * Webman 常驻内存：每次返回独立实例，避免静态单例持有请求级树数据。
      * @access public
      * @return Tree
      */
     public static function instance(): Tree
     {
-        if (is_null(self::$instance)) {
-            self::$instance = new static();
-        }
-
-        return self::$instance;
+        return new static();
     }
 
     /**
