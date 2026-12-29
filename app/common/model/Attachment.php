@@ -4,7 +4,7 @@ namespace app\common\model;
 
 use Throwable;
 use think\Model;
-use think\facade\Event;
+use app\common\Event;
 use app\admin\model\Admin;
 use app\common\library\Upload;
 use think\model\relation\BelongsTo;

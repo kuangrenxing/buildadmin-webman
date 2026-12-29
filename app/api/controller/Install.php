@@ -6,11 +6,10 @@ namespace app\api\controller;
 use Throwable;
 use ba\Random;
 use ba\Version;
-use think\App;
 use ba\Terminal;
 use ba\Filesystem;
 use think\facade\Db;
-use think\facade\Config;
+
 use app\common\controller\Api;
 use think\db\exception\PDOException;
 use app\admin\model\Admin as AdminModel;
@@ -72,16 +71,6 @@ class Install extends Api
      */
     static string $InstallationCompletionMark = 'install-end';
 
-
-    /**
-     * 构造方法
-     * @param App $app
-     */
-    public function __construct(?App $app = null)
-    {
-        parent::__construct($app);
-    }
-
     /**
      * 命令执行窗口
      * @throws Throwable
@@ -102,7 +91,7 @@ class Install extends Api
             $this->error(__('The system has completed installation. If you need to reinstall, please delete the %s file first', ['public/' . self::$lockFileName]));
         }
 
-        $newPackageManager = request()->post('manager', Config::get('terminal.npm_package_manager'));
+        $newPackageManager = request()->post('manager', config('terminal.npm_package_manager'));
         if (Terminal::changeTerminalConfig()) {
             $this->success('', [
                 'manager' => $newPackageManager
@@ -506,7 +495,7 @@ class Install extends Api
         }
 
         // 设置新的Token随机密钥key
-        $oldTokenKey        = Config::get('buildadmin.token.key');
+        $oldTokenKey        = config('buildadmin.token.key');
         $newTokenKey        = Random::build('alnum', 32);
         $buildConfigFile    = config_path() . self::$buildConfigFileName;
         $buildConfigContent = @file_get_contents($buildConfigFile);
@@ -590,7 +579,7 @@ class Install extends Api
      */
     private function commandExecutionCheck(): bool
     {
-        $pm = Config::get('terminal.npm_package_manager');
+        $pm = config('terminal.npm_package_manager');
         if ($pm == 'none') {
             return false;
         }
@@ -665,11 +654,12 @@ class Install extends Api
     private function connectDb(array $database, bool $returnPdo = false): array
     {
         try {
-            $dbConfig                         = Config::get('database');
-            $dbConfig['connections']['mysql'] = array_merge($dbConfig['connections']['mysql'], $database);
-            Config::set(['connections' => $dbConfig['connections']], 'database');
-
-            $connect = Db::connect('mysql');
+            $dbConfig = config('database');
+            $mysqlConfig = array_merge($dbConfig['connections']['mysql'], $database);
+            // 使用独立 DbManager 测试新连接，不修改常驻进程全局配置
+            $manager = new \think\DbManager();
+            $manager->setConfig(['default' => 'mysql', 'connections' => ['mysql' => $mysqlConfig]]);
+            $connect = $manager->connect('mysql');
             $connect->execute("SELECT 1");
         } catch (PDOException $e) {
             $errorMsg = $e->getMessage();

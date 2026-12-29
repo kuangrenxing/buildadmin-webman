@@ -5,7 +5,7 @@ namespace app\api\controller;
 use Throwable;
 use ba\Captcha;
 use ba\ClickCaptcha;
-use think\facade\Config;
+
 use app\common\facade\Token;
 use app\common\controller\Frontend;
 use app\common\library\Auth as UserAuth;
@@ -26,7 +26,7 @@ class User extends Frontend
      */
     public function checkIn(): void
     {
-        $openMemberCenter = Config::get('buildadmin.open_member_center');
+        $openMemberCenter = config('buildadmin.open_member_center');
         if (!$openMemberCenter) {
             $this->error(__('Member center disabled'));
         }
@@ -38,7 +38,7 @@ class User extends Frontend
             ], $this->auth::LOGIN_RESPONSE_CODE);
         }
 
-        $userLoginCaptchaSwitch = Config::get('buildadmin.user_login_captcha');
+        $userLoginCaptchaSwitch = config('buildadmin.user_login_captcha');
 
         if ($this->request->isPost()) {
             $params = $this->request->post(['tab', 'email', 'mobile', 'username', 'password', 'keep', 'captcha', 'captchaId', 'captchaInfo', 'registerType']);

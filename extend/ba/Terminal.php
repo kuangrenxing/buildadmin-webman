@@ -12,11 +12,11 @@
 namespace ba;
 
 use Throwable;
-use think\Response;
-use think\facade\Config;
+use support\Response;
+
 use app\admin\library\Auth;
 use app\admin\library\module\Manage;
-use think\exception\HttpResponseException;
+use app\common\exception\HttpResponseException;
 use app\common\library\token\TokenExpirationException;
 
 class Terminal
@@ -146,7 +146,7 @@ class Terminal
             return false;
         }
 
-        $commands = Config::get('terminal.commands');
+        $commands = config('terminal.commands');
         if (stripos($key, '.')) {
             $key = explode('.', $key);
             if (!array_key_exists($key[0], $commands) || !is_array($commands[$key[0]]) || !array_key_exists($key[1], $commands[$key[0]])) {
@@ -211,7 +211,7 @@ class Terminal
             } catch (HttpResponseException) {
                 // break() 主动中止
             } catch (Throwable $e) {
-                \think\Log::record('[Terminal] ' . $e::class . ': ' . $e->getMessage(), 'error');
+                \support\Log::channel('default')->error('[Terminal] ' . $e::class . ': ' . $e->getMessage());
                 $this->output('Error:' . $e->getMessage());
                 $this->outputFlag('exec-error');
                 $this->outputFlag('exec-completed');
@@ -400,7 +400,6 @@ class Terminal
         }
     }
 
-
     /**
      * 检查输出
      * @param string $outputs   全部输出内容
@@ -563,7 +562,7 @@ class Terminal
     public static function changeTerminalConfig($config = []): bool
     {
         // 不保存在数据库中，因为切换包管理器时，数据库资料可能还未配置
-        $oldPackageManager = Config::get('terminal.npm_package_manager');
+        $oldPackageManager = config('terminal.npm_package_manager');
         $newPackageManager = request()->post('manager', $config['manager'] ?? $oldPackageManager);
 
         // 包管理器白名单

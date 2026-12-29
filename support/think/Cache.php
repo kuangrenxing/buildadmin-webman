@@ -6,7 +6,6 @@ namespace support\think;
 
 use DateInterval;
 use DateTimeInterface;
-use think\CacheTag;
 
 /**
  * webman/think-orm 的 ThinkCache 适配器所依赖的缓存实现。

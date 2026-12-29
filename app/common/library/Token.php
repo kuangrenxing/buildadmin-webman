@@ -4,7 +4,7 @@ namespace app\common\library;
 
 use think\helper\Arr;
 use think\helper\Str;
-use think\facade\Config;
+
 use InvalidArgumentException;
 use app\common\library\token\TokenExpirationException;
 
@@ -100,10 +100,10 @@ class Token
     protected function getConfig(?string $name = null, $default = null): array|string
     {
         if (!is_null($name)) {
-            return Config::get('buildadmin.token.' . $name, $default);
+            return config('buildadmin.token.' . $name, $default);
         }
 
-        return Config::get('buildadmin.token');
+        return config('buildadmin.token');
     }
 
     /**

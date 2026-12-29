@@ -10,8 +10,8 @@ use Webman\Http\Response;
 use think\db\exception\DataNotFoundException;
 use think\db\exception\ModelNotFoundException;
 use think\db\exception\PDOException;
-use think\exception\HttpException;
-use think\exception\HttpResponseException;
+use app\common\exception\HttpException;
+use app\common\exception\HttpResponseException;
 use think\exception\ValidateException;
 use Throwable;
 
@@ -139,7 +139,7 @@ class Dispatch
     protected static function logError(Throwable $e): void
     {
         try {
-            \think\Log::record('[Dispatch] ' . $e::class . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine(), 'error');
+            \support\Log::channel('default')->error('[Dispatch] ' . $e::class . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
         } catch (Throwable) {
             @error_log('[Dispatch] ' . $e->getMessage());
         }

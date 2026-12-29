@@ -604,7 +604,7 @@ class Helper
             throw new Exception('Unable to use internal variable:' . $lastName);
         }
 
-        $appDir       = app()->getBasePath() . $app . DIRECTORY_SEPARATOR;
+        $appDir       = app_path() . DIRECTORY_SEPARATOR . $app . DIRECTORY_SEPARATOR;
         $namespace    = "app\\$app\\$type" . ($pathArr ? '\\' . implode('\\', $pathArr) : '');
         $parseFile    = $appDir . $type . DIRECTORY_SEPARATOR . ($pathArr ? implode(DIRECTORY_SEPARATOR, $pathArr) . DIRECTORY_SEPARATOR : '') . $lastName . '.php';
         $rootFileName = $namespace . "/$lastName" . '.php';

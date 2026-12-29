@@ -3,16 +3,17 @@ declare (strict_types=1);
 
 namespace app;
 
-use think\App;
-use think\Request;
+use app\common\AppContext;
+use support\Request;
 use think\Validate;
 use think\exception\ValidateException;
 
 /**
  * 控制器基础类（Webman 兼容版）
  *
- * 保留 ThinkPHP 的构造/初始化流程与 $this->app、$this->request 约定，
- * 请求对象由 Webman 当前请求（support\Request，继承 think\Request）提供。
+ * 保留 ThinkPHP 的构造/初始化流程与 $this->request 约定，
+ * 请求对象由 Webman 当前请求（support\Request，继承 Webman\Http\Request）提供；
+ * 应用上下文通过无状态的 app\common\AppContext 按需创建。
  */
 abstract class BaseController
 {
@@ -21,12 +22,6 @@ abstract class BaseController
      * @var Request
      */
     protected Request $request;
-
-    /**
-     * 应用实例
-     * @var App
-     */
-    protected App $app;
 
     /**
      * 是否批量验证
@@ -43,11 +38,10 @@ abstract class BaseController
     /**
      * 构造方法
      * @access public
-     * @param App|null $app 应用对象
+     * Webman 常驻内存：构造函数不接收应用单例
      */
-    public function __construct(?App $app = null)
+    public function __construct()
     {
-        $this->app = $app ?: App::getInstance();
 
         $request = function_exists('request') ? request() : null;
         if ($request instanceof Request) {
@@ -91,7 +85,7 @@ abstract class BaseController
                 // 支持场景
                 [$validate, $scene] = explode('.', $validate);
             }
-            $class = str_contains($validate, '\\') ? $validate : $this->app->parseClass('validate', $validate);
+            $class = str_contains($validate, '\\') ? $validate : (new AppContext())->parseClass('validate', $validate);
             $v     = new $class();
             if (!empty($scene)) {
                 $v->scene($scene);

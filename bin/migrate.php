@@ -30,7 +30,7 @@ if (class_exists(\Webman\ThinkOrm\ThinkOrm::class)) {
 
 // 基础语言/时区
 date_default_timezone_set((string)config('app.default_timezone', 'Asia/Shanghai'));
-\think\Lang::setLangSet((string)config('lang.default_lang', 'zh-cn'));
+\app\common\Lang::setLangSet((string)config('lang.default_lang', 'zh-cn'));
 
 $dbConfig = config('think-orm', []);
 $default  = $dbConfig['default'] ?? 'mysql';

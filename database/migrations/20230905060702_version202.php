@@ -1,9 +1,9 @@
 <?php
 
 use think\facade\Db;
-use think\migration\Migrator;
+use Phinx\Migration\AbstractMigration;
 
-class Version202 extends Migrator
+class Version202 extends AbstractMigration
 {
     /**
      * 规范菜单规则

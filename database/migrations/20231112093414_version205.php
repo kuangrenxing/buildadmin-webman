@@ -2,9 +2,9 @@
 
 use think\facade\Db;
 use app\admin\model\Config;
-use think\migration\Migrator;
+use Phinx\Migration\AbstractMigration;
 
-class Version205 extends Migrator
+class Version205 extends AbstractMigration
 {
     public function up(): void
     {

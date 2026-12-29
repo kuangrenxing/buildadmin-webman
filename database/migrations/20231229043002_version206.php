@@ -1,9 +1,9 @@
 <?php
 
 use think\facade\Db;
-use think\migration\Migrator;
+use Phinx\Migration\AbstractMigration;
 
-class Version206 extends Migrator
+class Version206 extends AbstractMigration
 {
     /**
      * @throws Throwable

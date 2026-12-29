@@ -2,9 +2,9 @@
 
 use think\facade\Db;
 use app\admin\model\CrudLog;
-use think\migration\Migrator;
+use Phinx\Migration\AbstractMigration;
 
-class Version222 extends Migrator
+class Version222 extends AbstractMigration
 {
     /**
      * @throws Throwable

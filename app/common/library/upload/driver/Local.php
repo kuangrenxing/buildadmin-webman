@@ -3,10 +3,10 @@
 namespace app\common\library\upload\driver;
 
 use ba\Filesystem;
-use think\facade\Config;
-use think\file\UploadedFile;
+
+use support\UploadedFile;
 use InvalidArgumentException;
-use think\exception\FileException;
+use app\common\exception\FileException;
 use app\common\library\upload\Driver;
 
 /**
@@ -19,7 +19,7 @@ class Local extends Driver
 
     public function __construct(array $options = [])
     {
-        $this->options = Config::get('filesystem.disks.public');
+        $this->options = config('filesystem.disks.public');
         if (!empty($options)) {
             $this->options = array_merge($this->options, $options);
         }

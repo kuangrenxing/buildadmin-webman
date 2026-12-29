@@ -121,7 +121,7 @@ class AdminLog extends Model
     {
         $auth     = Auth::instance();
         $adminId  = $auth->isLogin() ? $auth->id : 0;
-        $username = $auth->isLogin() ? $auth->username : request()->param('username', __('Unknown'));
+        $username = $auth->isLogin() ? $auth->username : (string)(request()->param('username') ?: __('Unknown'));
 
         $controller = str_replace('.', '/', request()->controller(true));
         $action     = request()->action(true);
@@ -135,7 +135,10 @@ class AdminLog extends Model
         }
         $data = $data ?: $this->logData;
         if (!$data) {
-            $data = request()->param('', null, 'trim,strip_tags,htmlspecialchars');
+            $data = request()->param('', [], 'trim,strip_tags,htmlspecialchars');
+        }
+        if (!is_array($data) && !is_string($data)) {
+            $data = [];
         }
         $data  = $this->desensitization($data);
         $title = $title ?: $this->title;
@@ -148,11 +151,11 @@ class AdminLog extends Model
         self::create([
             'admin_id'  => $adminId,
             'username'  => $username,
-            'url'       => substr(request()->server('REQUEST_URI'), 0, 1500),
+            'url'       => substr((string)request()->server('REQUEST_URI'), 0, 1500),
             'title'     => $title,
-            'data'      => !is_scalar($data) ? json_encode($data) : $data,
+            'data'      => !is_scalar($data) ? json_encode($data, JSON_UNESCAPED_UNICODE) : $data,
             'ip'        => request()->ip(),
-            'useragent' => substr(request()->server('HTTP_USER_AGENT'), 0, 255),
+            'useragent' => substr((string)request()->server('HTTP_USER_AGENT'), 0, 255),
         ]);
     }
 

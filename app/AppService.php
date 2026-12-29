@@ -3,7 +3,7 @@ declare (strict_types=1);
 
 namespace app;
 
-use think\Service;
+use app\common\Service;
 
 /**
  * 应用服务类

@@ -7,11 +7,9 @@ use ba\Random;
 use ba\Filesystem;
 use think\Exception;
 use think\helper\Str;
-use think\facade\Config;
-use think\facade\Validate;
-use think\file\UploadedFile;
+
+use support\UploadedFile;
 use InvalidArgumentException;
-use think\validate\ValidateRule;
 use app\common\model\Attachment;
 use app\common\library\upload\Driver;
 
@@ -62,7 +60,7 @@ class Upload
      */
     public function __construct(?UploadedFile $file = null, array $config = [])
     {
-        $upload       = Config::get('upload');
+        $upload       = config('upload');
         $this->config = array_merge($upload, $config);
 
         if ($file) {
@@ -237,37 +235,37 @@ class Upload
         $mime   = $this->checkConfig($this->config['allowed_mime_types']);
         $suffix = $this->checkConfig($this->config['allowed_suffixes']);
 
-        // 文件大小
-        $fileValidateRule = ValidateRule::fileSize($size, __('The uploaded file is too large (%sMiB), Maximum file size:%sMiB', [
-            round($this->fileInfo['size'] / pow(1024, 2), 2),
-            round($size / pow(1024, 2), 2)
-        ]));
-
-        // 文件后缀
-        if ($suffix) {
-            $fileValidateRule->fileExt($suffix, __('The uploaded file format is not allowed'));
-        }
-        // 文件 MIME 类型
-        if ($mime) {
-            $fileValidateRule->fileMime($mime, __('The uploaded file format is not allowed'));
+        // 基于 Webman 上传文件对象直接校验，避免依赖 ThinkPHP 的 think\File 契约
+        if ($this->fileInfo['size'] > $size) {
+            throw new Exception(__('The uploaded file is too large (%sMiB), Maximum file size:%sMiB', [
+                round($this->fileInfo['size'] / pow(1024, 2), 2),
+                round($size / pow(1024, 2), 2)
+            ]));
         }
 
-        // 图片文件利用tp内置规则做一些额外检查
+        if ($suffix && !in_array(strtolower($this->fileInfo['suffix']), $suffix, true)) {
+            throw new Exception(__('The uploaded file format is not allowed'));
+        }
+
+        if ($mime && !in_array(strtolower($this->fileInfo['type']), $mime, true)) {
+            throw new Exception(__('The uploaded file format is not allowed'));
+        }
+
+        // 图片文件做真实图像校验
         if ($this->checkIsImage()) {
-            $fileValidateRule->image("{$this->fileInfo['width']},{$this->fileInfo['height']}", __('The uploaded image file is not a valid image'));
+            $imageInfo = @getimagesize($this->file->getPathname());
+            if (!$imageInfo || !in_array($imageInfo[2] ?? 0, [IMAGETYPE_GIF, IMAGETYPE_JPEG, IMAGETYPE_BMP, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+                throw new Exception(__('The uploaded image file is not a valid image'));
+            }
         }
 
-        Validate::failException()
-            ->rule([
-                'file'   => $fileValidateRule,
-                'topic'  => ValidateRule::is('alphaDash', __('Topic format error')),
-                'driver' => ValidateRule::is('alphaDash', __('Driver %s not supported', [$this->driver['name']])),
-            ])
-            ->check([
-                'file'   => $this->file,
-                'topic'  => $this->topic,
-                'driver' => $this->driver['name'],
-            ]);
+        if (!preg_match('/^[a-zA-Z0-9_-]+$/', $this->topic)) {
+            throw new Exception(__('Topic format error'));
+        }
+
+        if (!preg_match('/^[a-zA-Z0-9_-]+$/', $this->driver['name'])) {
+            throw new Exception(__('Driver %s not supported', [$this->driver['name']]));
+        }
     }
 
     /**

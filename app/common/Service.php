@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace think;
+namespace app\common;
 
 /**
- * ThinkPHP Service 基类兼容（BuildAdmin 的 AppService / moduleService 继承它）
+ * 应用服务基类（Webman 应用层实现，由 bootstrap / 启动流程调用）
  */
 abstract class Service
 {

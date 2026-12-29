@@ -4,7 +4,7 @@ namespace app\admin\controller;
 
 use Throwable;
 use ba\Exception;
-use think\facade\Config;
+
 use app\admin\model\AdminLog;
 use app\admin\library\module\Server;
 use app\admin\library\module\Manage;
@@ -23,7 +23,7 @@ class Module extends Backend
     {
         $this->success('', [
             'installed'   => Server::installedList(root_path() . 'modules' . DIRECTORY_SEPARATOR),
-            'sysVersion'  => Config::get('buildadmin.version'),
+            'sysVersion'  => config('buildadmin.version'),
             'nuxtVersion' => Server::getNuxtVersion(),
         ]);
     }

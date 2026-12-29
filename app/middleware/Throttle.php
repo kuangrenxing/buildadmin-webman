@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace think\middleware;
+namespace app\middleware;
 
-use think\Cache;
+use support\Cache;
 use Webman\MiddlewareInterface;
 use Webman\Http\Request;
 use Webman\Http\Response;

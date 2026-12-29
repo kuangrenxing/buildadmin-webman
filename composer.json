@@ -36,8 +36,7 @@
       "App\\": "./app",
       "app\\View\\Components\\": "./app/view/components",
       "ba\\": "./extend/ba/",
-      "modules\\": "./modules/",
-      "think\\": "./extend/think/"
+      "modules\\": "./modules/"
     },
     "files": [
       "app/compat.php",

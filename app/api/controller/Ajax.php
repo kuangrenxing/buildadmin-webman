@@ -3,7 +3,7 @@
 namespace app\api\controller;
 
 use Throwable;
-use think\Response;
+use support\Response;
 use app\common\library\Upload;
 use app\common\controller\Frontend;
 

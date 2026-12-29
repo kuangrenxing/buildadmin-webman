@@ -2,7 +2,6 @@
 
 namespace ba;
 
-
 /**
  * 版本类
  */

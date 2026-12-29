@@ -3,9 +3,9 @@
 namespace app\common\controller;
 
 use Throwable;
-use think\facade\Event;
+use app\common\Event;
 use app\common\library\Auth;
-use think\exception\HttpResponseException;
+use app\common\exception\HttpResponseException;
 use app\common\library\token\TokenExpirationException;
 
 class Frontend extends Api

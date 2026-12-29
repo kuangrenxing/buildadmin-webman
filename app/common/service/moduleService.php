@@ -2,8 +2,8 @@
 
 namespace app\common\service;
 
-use think\Service;
-use think\facade\Event;
+use app\common\Service;
+use app\common\Event;
 use app\admin\library\module\Server;
 
 class moduleService extends Service

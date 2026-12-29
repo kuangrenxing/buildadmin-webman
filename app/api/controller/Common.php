@@ -5,9 +5,9 @@ namespace app\api\controller;
 use ba\Random;
 use Throwable;
 use ba\Captcha;
-use think\Response;
+use support\Response;
 use ba\ClickCaptcha;
-use think\facade\Config;
+
 use app\common\facade\Token;
 use app\common\controller\Api;
 use app\admin\library\Auth as AdminAuth;
@@ -76,12 +76,12 @@ class Common extends Api
 
         // 管理员token刷新
         if ($refreshToken['type'] == AdminAuth::TOKEN_TYPE . '-refresh') {
-            Token::set($newToken, AdminAuth::TOKEN_TYPE, $refreshToken['user_id'], (int)Config::get('buildadmin.admin_token_keep_time'));
+            Token::set($newToken, AdminAuth::TOKEN_TYPE, $refreshToken['user_id'], (int)config('buildadmin.admin_token_keep_time'));
         }
 
         // 会员token刷新
         if ($refreshToken['type'] == UserAuth::TOKEN_TYPE . '-refresh') {
-            Token::set($newToken, UserAuth::TOKEN_TYPE, $refreshToken['user_id'], (int)Config::get('buildadmin.user_token_keep_time'));
+            Token::set($newToken, UserAuth::TOKEN_TYPE, $refreshToken['user_id'], (int)config('buildadmin.user_token_keep_time'));
         }
 
         $this->success('', [

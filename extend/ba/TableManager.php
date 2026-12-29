@@ -4,8 +4,8 @@ namespace ba;
 
 use Throwable;
 use think\facade\Db;
-use think\facade\Config;
-use think\migration\db\Table;
+
+use Phinx\Db\Table;
 use Phinx\Db\Adapter\AdapterFactory;
 use Phinx\Db\Adapter\AdapterInterface;
 
@@ -118,7 +118,7 @@ class TableManager
      */
     public static function isMultiDatabase(): bool
     {
-        return count(Config::get("database.connections")) > 1;
+        return count(config("database.connections")) > 1;
     }
 
     /**
@@ -129,7 +129,7 @@ class TableManager
     public static function getConnection(?string $source = null): string
     {
         if (!$source || $source === 'default') {
-            return Config::get('database.default');
+            return config('database.default');
         }
         return $source;
     }
@@ -174,7 +174,7 @@ class TableManager
         // 数据库为懒连接，执行 sql 命令为 $db 实例连接数据库
         $db->query('SELECT 1');
 
-        $table = Config::get('database.migration_table', 'migrations');
+        $table = config('database.migration_table', 'migrations');
         return [
             'adapter'         => $config['type'],
             'connection'      => $db->getPdo(),

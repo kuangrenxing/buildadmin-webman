@@ -3,12 +3,13 @@
 namespace app\common\controller;
 
 use Throwable;
-use think\App;
-use think\Response;
+use app\common\AppContext;
+use app\common\Lang;
+use support\Response;
 use think\facade\Db;
 use app\BaseController;
 use think\db\exception\PDOException;
-use think\exception\HttpResponseException;
+use app\common\exception\HttpResponseException;
 
 /**
  * API控制器基类
@@ -26,11 +27,6 @@ class Api extends BaseController
      * @var bool
      */
     protected bool $useSystemSettings = true;
-
-    public function __construct(?App $app = null)
-    {
-        parent::__construct($app);
-    }
 
     /**
      * 控制器初始化方法
@@ -55,10 +51,10 @@ class Api extends BaseController
         parent::initialize();
 
         // 加载控制器语言包
-        $langSet   = $this->app->lang->getLangSet();
-        $appName   = $this->app->currentAppName();
+        $langSet   = Lang::getLangSet();
+        $appName   = (new AppContext())->currentAppName();
         $langFile  = app_path() . DIRECTORY_SEPARATOR . $appName . DIRECTORY_SEPARATOR . 'lang' . DIRECTORY_SEPARATOR . $langSet . DIRECTORY_SEPARATOR . (str_replace('/', DIRECTORY_SEPARATOR, $this->request->controllerPath)) . '.php';
-        $this->app->lang->load([$langFile]);
+        Lang::load([$langFile]);
     }
 
     /**

@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace think\exception;
+namespace app\common\exception;
 
-use RuntimeException;
-use Throwable;
-
-class HttpException extends RuntimeException
+/**
+ * HTTP 异常（Webman 应用层实现）
+ */
+class HttpException extends \RuntimeException
 {
     protected int $statusCode;
 
     protected array $headers;
 
-    public function __construct(int $statusCode, string $message = '', ?Throwable $previous = null, array $headers = [], int $code = 0)
+    public function __construct(int $statusCode = 500, string $message = '', array $headers = [])
     {
+        parent::__construct($message, $statusCode);
         $this->statusCode = $statusCode;
         $this->headers    = $headers;
-        parent::__construct($message, $code, $previous);
     }
 
     public function getStatusCode(): int

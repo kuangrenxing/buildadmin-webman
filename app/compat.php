@@ -67,16 +67,6 @@ if (!function_exists('env')) {
     }
 }
 
-if (!function_exists('app')) {
-    /**
-     * 获取应用实例（兼容 ThinkPHP app()）
-     */
-    function app(?string $name = null)
-    {
-        return \think\App::getInstance();
-    }
-}
-
 if (!function_exists('parse_name')) {
     /**
      * 字符串命名风格转换（兼容 ThinkPHP parse_name）
@@ -97,6 +87,6 @@ if (!function_exists('event')) {
      */
     function event(string $event, mixed $params = null): mixed
     {
-        return \think\Event::trigger($event, $params);
+        return \app\common\Event::trigger($event, $params);
     }
 }

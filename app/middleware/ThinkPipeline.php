@@ -6,8 +6,8 @@ namespace app\middleware;
 
 use app\common\middleware\AdminLog;
 use app\common\middleware\AllowCrossDomain;
-use think\middleware\LoadLangPack;
-use think\middleware\Throttle;
+use app\middleware\LoadLangPack;
+use app\middleware\Throttle;
 use Webman\Http\Request;
 use Webman\Http\Response;
 use Webman\MiddlewareInterface;
@@ -61,7 +61,7 @@ class ThinkPipeline implements MiddlewareInterface
      */
     public static function normalize(mixed $response): Response
     {
-        if ($response instanceof \think\Response) {
+        if ($response instanceof \support\Response) {
             return $response;
         }
         if ($response instanceof Response) {

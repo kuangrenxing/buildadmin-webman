@@ -3,7 +3,7 @@
 namespace app\common\library;
 
 use Throwable;
-use think\facade\Lang;
+use app\common\Lang;
 use PHPMailer\PHPMailer\PHPMailer;
 
 /**

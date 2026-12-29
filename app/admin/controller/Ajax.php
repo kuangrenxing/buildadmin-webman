@@ -4,11 +4,12 @@ namespace app\admin\controller;
 
 use Throwable;
 use ba\Terminal;
-use think\Response;
+use support\Response;
 use ba\TableManager;
 use think\facade\Db;
 use support\Cache;
-use think\facade\Event;
+use app\common\Event;
+use app\common\AppContext;
 use app\admin\model\AdminLog;
 use app\common\library\Upload;
 use app\common\controller\Backend;
@@ -208,7 +209,7 @@ class Ajax extends Backend
         } else {
             $this->error(__('Parameter error'));
         }
-        Event::trigger('cacheClearAfter', $this->app);
+        Event::trigger('cacheClearAfter', new AppContext());
         $this->success(__('Cache cleaned~'));
     }
 

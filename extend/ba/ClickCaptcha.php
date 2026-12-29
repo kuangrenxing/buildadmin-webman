@@ -4,8 +4,7 @@ namespace ba;
 
 use Throwable;
 use think\facade\Db;
-use think\facade\Lang;
-use think\facade\Config;
+use app\common\Lang;
 
 /**
  * 点选文字验证码类
@@ -81,7 +80,7 @@ class ClickCaptcha
      */
     public function __construct(array $config = [])
     {
-        $clickConfig  = Config::get('buildadmin.click_captcha');
+        $clickConfig  = config('buildadmin.click_captcha');
         $this->config = array_merge($clickConfig, $this->config, $config);
 
         // 清理过期的验证码

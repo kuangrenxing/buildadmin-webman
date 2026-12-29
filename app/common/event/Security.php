@@ -3,10 +3,10 @@
 namespace app\common\event;
 
 use Throwable;
-use think\Request;
+use support\Request;
 use ba\TableManager;
 use think\facade\Db;
-use think\facade\Log;
+use support\Log;
 use app\admin\library\Auth;
 use app\admin\model\SensitiveDataLog;
 use app\admin\model\DataRecycle;
@@ -61,10 +61,10 @@ class Security
                 // saveAll 方法自带事务
                 $dataRecycleLogModel = new DataRecycleLog();
                 if (!$dataRecycleLogModel->saveAll($recycleDataArr)) {
-                    Log::record('[ DataSecurity ] Failed to recycle data:' . var_export($recycleDataArr, true), 'warning');
+                    Log::channel('default')->warning('[ DataSecurity ] Failed to recycle data:' . var_export($recycleDataArr, true));
                 }
             } catch (Throwable $e) {
-                Log::record('[ DataSecurity ]' . $e->getMessage(), 'warning');
+                Log::channel('default')->warning('[ DataSecurity ]' . $e->getMessage());
             }
             return true;
         }
@@ -129,10 +129,10 @@ class Security
 
             $sensitiveDataLogModel = new SensitiveDataLog();
             if (!$sensitiveDataLogModel->saveAll($sensitiveDataLog)) {
-                Log::record('[ DataSecurity ] Sensitive data recording failed:' . var_export($sensitiveDataLog, true), 'warning');
+                Log::channel('default')->warning('[ DataSecurity ] Sensitive data recording failed:' . var_export($sensitiveDataLog, true));
             }
         } catch (Throwable $e) {
-            Log::record('[ DataSecurity ]' . $e->getMessage(), 'warning');
+            Log::channel('default')->warning('[ DataSecurity ]' . $e->getMessage());
         }
         return true;
     }

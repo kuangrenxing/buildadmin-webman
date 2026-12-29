@@ -2,7 +2,7 @@
 
 namespace app\common\library\upload;
 
-use think\file\UploadedFile;
+use support\UploadedFile;
 
 /**
  * 上传驱动抽象类

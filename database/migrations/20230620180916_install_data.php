@@ -1,9 +1,9 @@
 <?php
 
-use think\migration\Migrator;
+use Phinx\Migration\AbstractMigration;
 use think\facade\Db;
 
-class InstallData extends Migrator
+class InstallData extends AbstractMigration
 {
     public string $nowTime = '';
 

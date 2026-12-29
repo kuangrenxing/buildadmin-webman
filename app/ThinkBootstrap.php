@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace app;
 
-use think\Event;
-use think\Lang;
+use app\common\Event;
 use Webman\Bootstrap;
 
 /**
@@ -17,11 +16,6 @@ class ThinkBootstrap implements Bootstrap
 {
     public static function start($worker): void
     {
-        // 默认语言（写入 Context；每个请求会由 LoadLangPack 重新设置）
-        $defaultLang = config('lang.default_lang', 'zh-cn');
-        Lang::reset();
-        Lang::setLangSet((string)$defaultLang);
-
         // 加载应用事件（admin / api）
         foreach (['admin', 'api'] as $appName) {
             $eventFile = base_path() . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . $appName . DIRECTORY_SEPARATOR . 'event.php';
@@ -65,14 +59,14 @@ class ThinkBootstrap implements Bootstrap
                 (new \app\common\service\moduleService())->register();
             }
         } catch (\Throwable $e) {
-            \think\Log::record('[ThinkBootstrap] moduleService register failed: ' . $e->getMessage(), 'warning');
+            \support\Log::channel('default')->warning('[ThinkBootstrap] moduleService register failed: ' . $e->getMessage());
         }
 
         // 触发应用初始化事件
         try {
             Event::trigger('AppInit');
         } catch (\Throwable $e) {
-            \think\Log::record('[ThinkBootstrap] AppInit failed: ' . $e->getMessage(), 'warning');
+            \support\Log::channel('default')->warning('[ThinkBootstrap] AppInit failed: ' . $e->getMessage());
         }
     }
 }

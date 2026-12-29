@@ -1,8 +1,8 @@
 <?php
 
-use think\migration\Migrator;
+use Phinx\Migration\AbstractMigration;
 
-class Version201 extends Migrator
+class Version201 extends AbstractMigration
 {
     public function up(): void
     {

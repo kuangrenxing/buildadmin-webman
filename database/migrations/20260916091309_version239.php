@@ -2,9 +2,9 @@
 
 use think\facade\Db;
 use app\common\model\Config;
-use think\migration\Migrator;
+use Phinx\Migration\AbstractMigration;
 
-class Version239 extends Migrator
+class Version239 extends AbstractMigration
 {
     /**
      * @throws Throwable

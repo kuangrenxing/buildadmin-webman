@@ -1,27 +1,95 @@
 <?php
-/**
- * This file is part of webman.
- *
- * Licensed under The MIT License
- * For full copyright and license information, please see the MIT-LICENSE.txt
- * Redistributions of files must retain the above copyright notice.
- *
- * @author    walkor<walkor@workerman.net>
- * @copyright walkor<walkor@workerman.net>
- * @link      http://www.workerman.net/
- * @license   http://www.opensource.org/licenses/mit-license.php MIT License
- */
+
+declare(strict_types=1);
 
 namespace support;
 
-/**
- * Class Response
- * @package support
- *
- * 继承 think\Response 兼容层，使 response() 助手返回的响应满足 ThinkPHP 类型约束，
- * 并支持 header(array)/contentType()/options() 等 ThinkPHP 风格调用。
- */
-class Response extends \think\Response
-{
 
+/**
+ * ThinkPHP 风格 Response（兼容层）
+ *
+ * 继承 Webman\Http\Response，补全 ThinkPHP 的 create()/header()/contentType()/options() 等 API。
+ * support\Response 继承本类，因此 response() 助手返回的对象同时满足 think\Response 类型约束。
+ */
+class Response extends \Webman\Http\Response
+{
+    /**
+     * 原始业务数据
+     */
+    protected mixed $data = '';
+
+    /**
+     * 响应选项
+     */
+    protected array $thinkOptions = [];
+
+    /**
+     * 创建响应对象
+     */
+    public static function create(mixed $data = '', string $type = 'html', int $code = 200, array $header = [], array $options = []): static
+    {
+        $body = $data;
+        if ($type === 'json' || $type === 'jsonp') {
+            if (!is_string($data)) {
+                $body = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            }
+            if (!isset($header['Content-Type']) && !isset($header['content-type'])) {
+                $header['Content-Type'] = 'application/json; charset=utf-8';
+            }
+        } elseif ($type === 'html' || $type === '') {
+            $body = is_string($data) ? $data : (string)$data;
+        }
+
+        /** @var static $response */
+        $response = new static($code, $header, (string)$body);
+        $response->data         = $data;
+        $response->thinkOptions = $options;
+        return $response;
+    }
+
+    /**
+     * 设置响应头（兼容 ThinkPHP 的数组/单值两种写法）
+     */
+    public function header($name, $value = null): static
+    {
+        if (is_array($name)) {
+            foreach ($name as $k => $v) {
+                $this->withHeader((string)$k, (string)$v);
+            }
+            return $this;
+        }
+        return parent::header((string)$name, (string)$value);
+    }
+
+    /**
+     * 设置 Content-Type
+     */
+    public function contentType(string $contentType): static
+    {
+        return $this->withHeader('Content-Type', $contentType);
+    }
+
+    /**
+     * 设置响应选项（兼容 ThinkPHP，当前仅保存）
+     */
+    public function options(array $options = []): static
+    {
+        $this->thinkOptions = $options;
+        return $this;
+    }
+
+    public function getData(): mixed
+    {
+        return $this->data;
+    }
+
+    public function getCode(): int
+    {
+        return $this->getStatusCode();
+    }
+
+    public function getOptions(): array
+    {
+        return $this->thinkOptions;
+    }
 }

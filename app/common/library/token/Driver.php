@@ -2,8 +2,6 @@
 
 namespace app\common\library\token;
 
-use think\facade\Config;
-
 /**
  * Token 驱动抽象类
  */
@@ -77,7 +75,7 @@ abstract class Driver
      */
     protected function getEncryptedToken(string $token): string
     {
-        $config = Config::get('buildadmin.token');
+        $config = config('buildadmin.token');
         return hash_hmac($config['algo'], $token, $config['key']);
     }
 

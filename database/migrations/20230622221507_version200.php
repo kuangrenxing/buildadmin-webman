@@ -1,10 +1,10 @@
 <?php
 
 use think\facade\Db;
-use think\migration\Migrator;
+use Phinx\Migration\AbstractMigration;
 use Phinx\Db\Adapter\MysqlAdapter;
 
-class Version200 extends Migrator
+class Version200 extends AbstractMigration
 {
     public function up(): void
     {

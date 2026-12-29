@@ -1,16 +1,16 @@
 <?php
 // 应用公共文件
 
-use think\App;
+use app\common\AppContext;
 use ba\Filesystem;
-use think\Response;
+use support\Response;
 use think\facade\Db;
-use think\facade\Lang;
-use think\facade\Event;
-use think\facade\Config;
+use app\common\Lang;
+use app\common\Event;
+
 use voku\helper\AntiXSS;
 use app\admin\model\Config as configModel;
-use think\exception\HttpResponseException;
+use app\common\exception\HttpResponseException;
 use Symfony\Component\HttpFoundation\IpUtils;
 
 if (!function_exists('__')) {
@@ -155,9 +155,9 @@ if (!function_exists('full_url')) {
     function full_url(string $relativeUrl = '', string|bool $domain = true, string $default = ''): string
     {
         // 存储/上传资料配置
-        Event::trigger('uploadConfigInit', App::getInstance());
+        Event::trigger('uploadConfigInit', new AppContext());
 
-        $cdnUrl = Config::get('buildadmin.cdn_url');
+        $cdnUrl = config('buildadmin.cdn_url');
         if (!$cdnUrl) {
             $cdnUrl = request()->upload['cdn'] ?? '//' . request()->host();
         }
@@ -177,7 +177,7 @@ if (!function_exists('full_url')) {
         }
 
         $url          = $domain . $relativeUrl;
-        $cdnUrlParams = Config::get('buildadmin.cdn_url_params');
+        $cdnUrlParams = config('buildadmin.cdn_url_params');
         if ($domain === $cdnUrl && $cdnUrlParams) {
             $separator = str_contains($url, '?') ? '&' : '?';
             $url       .= $separator . $cdnUrlParams;
@@ -423,12 +423,9 @@ if (!function_exists('set_timezone')) {
      */
     function set_timezone($timezone = null): void
     {
-        $defaultTimezone = Config::get('app.default_timezone');
+        $defaultTimezone = config('app.default_timezone');
         $timezone        = is_null($timezone) ? get_sys_config('time_zone') : $timezone;
         if ($timezone && $defaultTimezone != $timezone) {
-            Config::set([
-                'app.default_timezone' => $timezone
-            ]);
             date_default_timezone_set($timezone);
         }
     }
@@ -443,9 +440,9 @@ if (!function_exists('get_upload_config')) {
     function get_upload_config(): array
     {
         // 存储/上传资料配置
-        Event::trigger('uploadConfigInit', App::getInstance());
+        Event::trigger('uploadConfigInit', new AppContext());
 
-        $uploadConfig             = Config::get('upload');
+        $uploadConfig             = config('upload');
         $uploadConfig['max_size'] = Filesystem::fileUnitToByte($uploadConfig['max_size']);
 
         $upload = request()->upload;

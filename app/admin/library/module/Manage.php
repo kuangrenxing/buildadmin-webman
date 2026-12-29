@@ -8,7 +8,7 @@ use ba\Depends;
 use ba\Exception;
 use ba\Filesystem;
 use FilesystemIterator;
-use think\facade\Config;
+
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
@@ -116,7 +116,7 @@ class Manage
             'version'       => $version,
             'orderId'       => $orderId,
             'nuxtVersion'   => Server::getNuxtVersion(),
-            'sysVersion'    => Config::get('buildadmin.version'),
+            'sysVersion'    => config('buildadmin.version'),
             'installed'     => Server::getInstalledIds($this->installDir),
             'ba-user-token' => $token,
         ]);
@@ -291,7 +291,7 @@ class Manage
             Server::installPreCheck([
                 'uid'           => $info['uid'],
                 'version'       => $info['version'],
-                'sysVersion'    => Config::get('buildadmin.version'),
+                'sysVersion'    => config('buildadmin.version'),
                 'nuxtVersion'   => Server::getNuxtVersion(),
                 'moduleVersion' => $info['version'],
                 'ba-user-token' => $token,
@@ -820,7 +820,7 @@ class Manage
                 }
             }
             // 纯净模式
-            if (Config::get('buildadmin.module_pure_install')) {
+            if (config('buildadmin.module_pure_install')) {
                 Filesystem::delDir($baseDir);
             }
         }
@@ -975,7 +975,6 @@ class Manage
         }
         throw new Exception('Parameter error');
     }
-
 
     /**
      * 检查多维数组是否全部为空

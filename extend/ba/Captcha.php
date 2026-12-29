@@ -16,7 +16,7 @@ namespace ba;
 
 use GdImage;
 use Throwable;
-use think\Response;
+use support\Response;
 use think\facade\Db;
 
 /**
@@ -417,7 +417,6 @@ class Captcha
         $bgImage = @imagecreatefromjpeg($gb);
         @imagecopyresampled($this->image, $bgImage, 0, 0, 0, 0, $this->imageW, $this->imageH, $width, $height);
     }
-
 
     /**
      * 加密

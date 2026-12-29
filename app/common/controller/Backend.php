@@ -4,7 +4,7 @@ namespace app\common\controller;
 
 use Throwable;
 use think\Model;
-use think\facade\Event;
+use app\common\Event;
 use app\admin\library\Auth;
 use app\common\library\token\TokenExpirationException;
 
