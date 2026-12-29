@@ -39,6 +39,21 @@ class ThinkBootstrap implements Bootstrap
             }
         }
 
+        // ThinkORM v4 按字段类型决定自动时间戳格式，BuildAdmin 表结构统一使用 biginteger 时间戳，
+        // 这里通过模型 maker 将 create_time / update_time 的写入类型统一为 int（仅在 worker 启动时注册一次）
+        \think\Model::maker(function (\think\Model $model): void {
+            $type = $model->getOption('type', []);
+            if (!is_array($type)) {
+                $type = [];
+            }
+            foreach (['create_time', 'update_time'] as $field) {
+                if (!isset($type[$field])) {
+                    $type[$field] = 'int';
+                }
+            }
+            $model->setOption('type', $type);
+        });
+
         // 注册模块服务（AppInit 监听等）
         try {
             if (class_exists(\app\common\service\moduleService::class)) {

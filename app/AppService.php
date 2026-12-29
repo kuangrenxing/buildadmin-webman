@@ -10,12 +10,12 @@ use think\Service;
  */
 class AppService extends Service
 {
-    public function register()
+    public function register(): void
     {
         // 服务注册
     }
 
-    public function boot()
+    public function boot(): void
     {
         // 服务启动
     }

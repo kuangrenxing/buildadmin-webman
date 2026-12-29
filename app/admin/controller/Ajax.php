@@ -216,8 +216,8 @@ class Ajax extends Backend
      * 终端
      * @throws Throwable
      */
-    public function terminal(): void
+    public function terminal(): Response
     {
-        (new Terminal())->exec();
+        return (new Terminal())->exec();
     }
 }

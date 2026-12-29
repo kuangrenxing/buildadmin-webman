@@ -22,9 +22,16 @@ use app\common\library\token\TokenExpirationException;
 class Terminal
 {
     /**
-     * @var ?Terminal 对象实例
+     * 当前 SSE 连接（请求级对象属性，随 Terminal 实例回收，不放入静态/单例）
+     *
+     * @var ?\Workerman\Connection\TcpConnection
      */
-    protected static ?Terminal $instance = null;
+    protected $connection = null;
+
+    /**
+     * 是否已中止执行
+     */
+    protected bool $aborted = false;
 
     /**
      * @var string 当前执行的命令 $command 的 key
@@ -97,13 +104,12 @@ class Terminal
 
     /**
      * 初始化
+     *
+     * 每次调用返回独立实例，避免常驻进程中单例持有请求参数/连接/进程句柄。
      */
     public static function instance(): Terminal
     {
-        if (is_null(self::$instance)) {
-            self::$instance = new static();
-        }
-        return self::$instance;
+        return new static();
     }
 
     /**
@@ -180,15 +186,49 @@ class Terminal
      * @param bool $authentication 是否鉴权
      * @throws Throwable
      */
-    public function exec(bool $authentication = true): void
+    public function exec(bool $authentication = true): Response
     {
-        $this->sendHeader();
+        $headers = array_merge(request()->allowCrossDomainHeaders ?? [], [
+            'X-Accel-Buffering' => 'no',
+            'Content-Type'      => 'text/event-stream',
+            'Cache-Control'     => 'no-cache',
+        ]);
 
-        while (ob_get_level()) {
-            ob_end_clean();
+        // 先返回 SSE 响应头，命令在事件循环的延迟回调中执行并通过连接推送事件
+        $response         = \support\Response::create('', 'html', 200, $headers);
+        $connection       = request()->connection;
+        if (!$connection) {
+            return $response;
         }
-        if (!ob_get_level()) ob_start();
+        $this->connection = $connection;
 
+        \Workerman\Timer::add(0.001, function () use ($authentication) {
+            try {
+                $this->runExec($authentication);
+            } catch (HttpResponseException) {
+                // break() 主动中止
+            } catch (Throwable $e) {
+                \think\Log::record('[Terminal] ' . $e::class . ': ' . $e->getMessage(), 'error');
+                $this->output('Error:' . $e->getMessage());
+                $this->outputFlag('exec-error');
+                $this->outputFlag('exec-completed');
+            } finally {
+                $this->connection = null;
+                $this->process && proc_close($this->process);
+                $this->process = false;
+                $connection->close();
+            }
+        }, [], false);
+
+        return $response;
+    }
+
+    /**
+     * 执行终端命令（在延迟回调中运行）
+     * @throws Throwable
+     */
+    protected function runExec(bool $authentication): void
+    {
         $this->commandKey = request()->param('command');
 
         $command = self::getCommand($this->commandKey);
@@ -206,7 +246,7 @@ class Terminal
                     $this->execError("You are not super administrator or not logged in", true);
                 }
             } catch (TokenExpirationException) {
-                $this->execError(__('Token expiration'));
+                $this->execError(__('Token expiration'), true);
             }
         }
 
@@ -353,7 +393,6 @@ class Terminal
         if ($data) {
             $this->finalOutput($data);
             if ($callback) $this->outputCallback($data);
-            @ob_flush();// 刷新浏览器缓冲区
         }
     }
 
@@ -544,32 +583,8 @@ class Terminal
      */
     public function finalOutput(string $data): void
     {
-        $app = app();
-        if (!empty($app->worker) && !empty($app->connection)) {
-            $app->connection->send(new \Workerman\Protocols\Http\ServerSentEvents(['event' => 'message', 'data' => $data]));
-        } else {
-            echo 'data: ' . $data . "\n\n";
-        }
-    }
-
-    /**
-     * 发送响应头
-     */
-    public function sendHeader(): void
-    {
-        $headers = array_merge(request()->allowCrossDomainHeaders ?? [], [
-            'X-Accel-Buffering' => 'no',
-            'Content-Type'      => 'text/event-stream',
-            'Cache-Control'     => 'no-cache',
-        ]);
-
-        $app = app();
-        if (!empty($app->worker) && !empty($app->connection)) {
-            $app->connection->send(new \Workerman\Protocols\Http\Response(200, $headers, "\r\n"));
-        } else {
-            foreach ($headers as $name => $val) {
-                header($name . (!is_null($val) ? ':' . $val : ''));
-            }
+        if ($this->connection) {
+            $this->connection->send(new \Workerman\Protocols\Http\ServerSentEvents(['event' => 'message', 'data' => $data]));
         }
     }
 }

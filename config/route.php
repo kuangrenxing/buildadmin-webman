@@ -55,8 +55,17 @@ Route::any('/admin[/{controller}[/{action}]]', function (support\Request $reques
     return \app\Dispatch::handle('admin', $request, $controller, $action);
 });
 
+// 多级控制器：/admin/{module}/{controller}/{action}，如 /admin/auth/admin/index、/admin/routine/config/edit
+Route::any('/admin/{module}/{controller}/{action}', function (support\Request $request, string $module, string $controller, string $action) {
+    return \app\Dispatch::handle('admin', $request, $module . '.' . $controller, $action);
+});
+
 Route::any('/api[/{controller}[/{action}]]', function (support\Request $request, string $controller = '', string $action = '') {
     return \app\Dispatch::handle('api', $request, $controller, $action);
+});
+
+Route::any('/api/{module}/{controller}/{action}', function (support\Request $request, string $module, string $controller, string $action) {
+    return \app\Dispatch::handle('api', $request, $module . '.' . $controller, $action);
 });
 
 // 自定义后台入口（如 /admin_xxxx.php/auth/admin/index），统一按 admin 应用分发
@@ -65,6 +74,13 @@ Route::any('/{entry:[a-zA-Z0-9_\-]+\.php}[/{controller}[/{action}]]', function (
         return new Response(404, [], 'Not Found');
     }
     return \app\Dispatch::handle('admin', $request, $controller, $action);
+});
+
+Route::any('/{entry:[a-zA-Z0-9_\-]+\.php}/{module}/{controller}/{action}', function (support\Request $request, string $entry, string $module, string $controller, string $action) {
+    if ($entry === 'index.php') {
+        return new Response(404, [], 'Not Found');
+    }
+    return \app\Dispatch::handle('admin', $request, $module . '.' . $controller, $action);
 });
 
 // ==================== 兜底 404（JSON，便于前端排查） ====================

@@ -3,25 +3,50 @@
 namespace app\admin\library\crud;
 
 use Closure;
-use think\Response;
 use Psr\Http\Message\StreamInterface;
+use support\Response;
+use Throwable;
+use Workerman\Timer;
 
 /**
- * Server-Sent Events 流式响应
+ * Server-Sent Events 流式响应（Webman 版）
+ *
+ * 通过 Webman 响应返回 SSE 响应头，再在事件循环的延迟回调中把上游数据
+ * 逐行写入当前请求连接，不使用 echo/ob_flush/flush 直接输出。
  */
 class StreamResponse extends Response
 {
-    public function __construct(Closure $callback, int $code = 200)
+    public function __construct(?Closure $callback = null, int $code = 200)
     {
-        $this->data       = $callback;
-        $this->code       = $code;
-        $this->allowCache = false;
-        $this->header     = [
+        parent::__construct($code, [
             'Content-Type'      => 'text/event-stream',
             'Cache-Control'     => 'no-cache',
             'Connection'        => 'keep-alive',
             'X-Accel-Buffering' => 'no',
-        ];
+        ], '');
+
+        if ($callback === null) {
+            return;
+        }
+
+        $request    = function_exists('request') ? request() : null;
+        $connection = $request?->connection;
+        if (!$connection) {
+            return;
+        }
+
+        // 延迟执行，确保 Webman 已把 SSE 响应头写回连接
+        Timer::add(0.001, static function () use ($callback, $connection) {
+            try {
+                $callback($connection);
+            } catch (Throwable $e) {
+                $payload = json_encode(['message' => $e->getMessage()], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+                $connection->send("event: error\n");
+                $connection->send('data: ' . $payload . "\n\n");
+            } finally {
+                $connection->close();
+            }
+        }, [], false);
     }
 
     /**
@@ -29,7 +54,7 @@ class StreamResponse extends Response
      */
     public static function body(StreamInterface $body): static
     {
-        return new static(function () use ($body) {
+        return new static(static function ($connection) use ($body) {
             try {
                 $buffer = '';
                 while (!$body->eof()) {
@@ -41,13 +66,13 @@ class StreamResponse extends Response
                     while (($position = strpos($buffer, "\n")) !== false) {
                         $line   = substr($buffer, 0, $position);
                         $buffer = substr($buffer, $position + 1);
-                        if (!self::writeLine($line)) {
-                            return;
+                        if (($filtered = self::filterLine($line)) !== '') {
+                            $connection->send($filtered . "\n");
                         }
                     }
                 }
-                if ($buffer !== '' && !self::writeLine($buffer)) {
-                    return;
+                if ($buffer !== '' && ($filtered = self::filterLine($buffer)) !== '') {
+                    $connection->send($filtered . "\n");
                 }
             } finally {
                 $body->close();
@@ -60,39 +85,22 @@ class StreamResponse extends Response
      */
     public static function error(string $message): static
     {
-        return new static(function () use ($message) {
+        return new static(static function ($connection) use ($message) {
             $payload = json_encode(['message' => $message], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
-            self::writeLine('event: error');
-            self::writeLine('data: ' . $payload);
-            self::writeLine('');
+            $connection->send("event: error\n");
+            $connection->send('data: ' . $payload . "\n\n");
         });
     }
 
     /**
-     * 输出一行 SSE 数据并刷新输出缓冲区
+     * 只转发 SSE 事件行
      */
-    protected static function writeLine(string $line): bool
+    protected static function filterLine(string $line): string
     {
         $line = rtrim($line, "\r");
         if ($line !== '' && !str_starts_with($line, 'event:') && !str_starts_with($line, 'data:')) {
-            return true;
+            return '';
         }
-
-        echo $line . "\n";
-        if (ob_get_level() > 0) {
-            ob_flush();
-        }
-        flush();
-        return !connection_aborted();
-    }
-
-    protected function output($data): string
-    {
-        return '';
-    }
-
-    protected function sendData(string $data): void
-    {
-        ($this->data)();
+        return $line;
     }
 }

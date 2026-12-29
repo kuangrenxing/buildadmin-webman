@@ -61,6 +61,15 @@ class Request extends WebmanRequest
     }
 
     /**
+     * 设置当前请求的默认过滤规则（兼容 ThinkPHP Request::filter）
+     */
+    public function filter(string|array|false $filter = ''): static
+    {
+        $this->thinkFilter = $filter;
+        return $this;
+    }
+
+    /**
      * 设置路由变量
      */
     public function setRouteParams(array $params): void

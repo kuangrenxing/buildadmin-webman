@@ -25,7 +25,7 @@ class AdminLog extends Model
      * 自定义日志内容
      * @var string|array
      */
-    protected string|array $data = '';
+    protected string|array $logData = '';
 
     /**
      * 忽略的链接正则列表
@@ -59,11 +59,14 @@ class AdminLog extends Model
 
     /**
      * 设置日志内容
+     *
+     * 注意：think-orm v4 的 Model::setData(string $name, $value) 用于模型属性写入，
+     * 这里改用 setLogData 避免覆盖父类方法导致签名不兼容。
      * @param string|array $data
      */
-    public function setData(string|array $data): void
+    public function setLogData(string|array $data): void
     {
-        $this->data = $data;
+        $this->logData = $data;
     }
 
     /**
@@ -130,7 +133,7 @@ class AdminLog extends Model
                 }
             }
         }
-        $data = $data ?: $this->data;
+        $data = $data ?: $this->logData;
         if (!$data) {
             $data = request()->param('', null, 'trim,strip_tags,htmlspecialchars');
         }

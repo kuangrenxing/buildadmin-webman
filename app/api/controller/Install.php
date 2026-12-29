@@ -86,13 +86,13 @@ class Install extends Api
      * 命令执行窗口
      * @throws Throwable
      */
-    public function terminal(): void
+    public function terminal(): \Webman\Http\Response
     {
         if ($this->isInstallComplete()) {
-            return;
+            return \support\Response::create('', 'html', 200, ['Content-Type' => 'text/event-stream']);
         }
 
-        (new Terminal())->exec(false);
+        return (new Terminal())->exec(false);
     }
 
     public function changePackageManager(): void
