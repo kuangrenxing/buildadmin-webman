@@ -11,3 +11,4 @@
 /public/install.lock
 /web/node_modules
 /web/dist
+/public/storage

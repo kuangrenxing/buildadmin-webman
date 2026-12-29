@@ -11,15 +11,15 @@ return [
     'npm_package_manager' => 'pnpm',
     // 允许执行的命令
     'commands'            => [
-        // 数据库迁移命令
+        // 数据库迁移命令（Webman CLI：bin/migrate.php）
         'migrate'               => [
             'run'        => [
                 'cwd'     => '',
-                'command' => 'php think migrate:run',
+                'command' => 'php bin/migrate.php migrate',
                 'notes'   => 'Start the database migration'
             ],
-            'rollback'   => 'php think migrate:rollback',
-            'breakpoint' => 'php think migrate:breakpoint',
+            'rollback'   => 'php bin/migrate.php rollback',
+            'breakpoint' => 'php bin/migrate.php status',
         ],
         // 安装包管理器的命令
         'install'               => [

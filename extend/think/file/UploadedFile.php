@@ -12,7 +12,7 @@ use Webman\Http\UploadFile;
  * 继承 Webman\Http\UploadFile，补充 ThinkPHP 上传文件常用方法，
  * 使 BuildAdmin 的上传校验/保存驱动与 think-validate 文件规则可直接工作。
  */
-class UploadedFile extends UploadFile
+class UploadedFile extends UploadFile implements \think\File
 {
     /**
      * 文件后缀（小写，不含点）

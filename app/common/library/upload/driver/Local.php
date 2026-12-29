@@ -162,6 +162,9 @@ class Local extends Driver
 
     public function getRootPath(): string
     {
-        return Filesystem::fsFit(str_replace($this->options['url'], '', $this->options['root']));
+        // 统一分隔符后再去掉 URL 前缀（兼容 Windows 反斜杠路径）
+        $root = Filesystem::fsFit((string)$this->options['root']);
+        $url  = Filesystem::fsFit((string)$this->options['url']);
+        return rtrim(str_replace($url, '', $root), '/\\');
     }
 }

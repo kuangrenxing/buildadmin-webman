@@ -7,13 +7,13 @@ return [
     'disks'   => [
         'local'  => [
             'type' => 'local',
-            'root' => runtime_path() . 'storage',
+            'root' => runtime_path('storage'),
         ],
         'public' => [
             // 磁盘类型
             'type'       => 'local',
             // 磁盘路径
-            'root'       => public_path() . 'storage',
+            'root'       => public_path('storage'),
             // 磁盘路径对应的外部URL路径
             'url'        => '/storage',
             // 可见性
