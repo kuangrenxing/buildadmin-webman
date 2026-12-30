@@ -277,7 +277,7 @@ class Request extends WebmanRequest
             'REQUEST_URI'      => '/' . ltrim($this->uri(), '/'),
             'REQUEST_TIME'     => $this->thinkRequestTime,
             'REQUEST_TIME_FLOAT' => (float)$this->thinkRequestTime,
-            'QUERY_STRING'     => (string)($this->serverRaw('QUERY_STRING') ?? ''),
+            'QUERY_STRING'     => $this->queryString(),
             'SERVER_PROTOCOL'  => 'HTTP/1.1',
             'SERVER_SOFTWARE'  => 'Workerman/Webman',
             'SERVER_NAME'      => (string)($this->host(true) ?? 'localhost'),
@@ -288,13 +288,8 @@ class Request extends WebmanRequest
             'CONTENT_TYPE'     => (string)($this->header('content-type') ?? ''),
             'CONTENT_LENGTH'   => (string)($this->header('content-length') ?? ''),
             'HTTPS'            => $this->isSsl() ? 'on' : 'off',
-            default            => $this->serverRaw($key) ?? $default,
+            default            => $default,
         };
-    }
-
-    protected function serverRaw(string $key): mixed
-    {
-        return $_SERVER[$key] ?? null;
     }
 
     protected function buildServerArray(): array
@@ -309,9 +304,14 @@ class Request extends WebmanRequest
         return array_merge($server, [
             'REQUEST_METHOD'  => $this->method(),
             'REQUEST_URI'     => '/' . ltrim($this->uri(), '/'),
+            'QUERY_STRING'    => $this->queryString(),
             'REQUEST_TIME'    => $this->thinkRequestTime,
             'SERVER_SOFTWARE' => 'Workerman/Webman',
+            'SERVER_NAME'     => (string)($this->host(true) ?? 'localhost'),
+            'SERVER_PORT'     => $this->getLocalPort(),
             'REMOTE_ADDR'     => $this->getRemoteIp(),
+            'REMOTE_PORT'     => $this->getRemotePort(),
+            'HTTPS'           => $this->isSsl() ? 'on' : 'off',
             'CONTENT_TYPE'    => (string)($this->header('content-type') ?? ''),
             'CONTENT_LENGTH'  => (string)($this->header('content-length') ?? ''),
         ]);
