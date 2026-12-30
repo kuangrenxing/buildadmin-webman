@@ -43,7 +43,7 @@
 - `$app` 由「公共模型」决定：勾选为 `common`，否则为 `admin`
 - 为空时按表名解析
 
-**Webman 适配**：目录为 `app/admin/model/` 或 `app/common/model/`；底层 ORM 为 `webman/think-orm` v4，`create_time/update_time` 为 bigint 时间戳由一个 `Model::maker()` 钩子统一处理（见 `app/ThinkBootstrap.php`），自动时间戳仅对显式声明 `autoWriteTimestamp` 的模型启用。
+**Webman 适配**：目录为 `app/admin/model/` 或 `app/common/model/`；底层 ORM 为 `webman/think-orm` v4，生成的模型统一继承 `app\common\model\BaseModel`，公共参数通过 `getBaseOptions()` 定义（`autoWriteTimestamp => false`、`createTime`/`updateTime`、`dateFormat`），子类仅用 `getOptions()` 覆写 `name`、`append`、`type` 等差异项。时间字段为 `DATETIME`，由数据库 `DEFAULT CURRENT_TIMESTAMP` 与 `ON UPDATE CURRENT_TIMESTAMP` 维护；CRUD 设计器新建 `create_time`/`update_time` 默认生成 `DATETIME` + `CURRENT_TIMESTAMP`。
 
 ---
 
@@ -77,7 +77,7 @@
 **作用**：选择使用的数据库连接，对应 `config/think-orm.php` 中 `connections` 的 key。
 
 **逻辑**：
-- `config/database.php` 复用 `config/think-orm.php`，供 `extend/ba/TableManager.php` 与 `Ajax::getDatabaseConnectionList` 读取
+- `extend/ba/TableManager.php` 与 `Ajax::getDatabaseConnectionList` 均直接读取 `config('think-orm.connections')`
 - 留空使用默认连接：`config('think-orm.default', 'mysql')`
 
 **Webman 适配**：连接池配置位于 `config/think-orm.php` 的 `pool` 段，适配常驻内存模式。
@@ -129,8 +129,10 @@
 
 | 项目 | ThinkPHP | 当前 Webman 迁移 |
 |------|----------|------------------|
-| 数据库配置 | `config/database.php` | `config/think-orm.php`（`config/database.php` 复用之） |
+| 数据库配置 | `config/database.php` | `config/think-orm.php`（已删除 `config/database.php` 兼容层） |
 | 默认连接 | `config('database.default')` | `config('think-orm.default', 'mysql')` |
+| 模型选项 | `$name`/`$append`/`$type`/`$autoWriteTimestamp` 属性 | `BaseModel::getBaseOptions()` + 子类 `getOptions()`（ThinkORM v4） |
+| 时间字段 | `bigint` 时间戳 + ORM 自动写入 | `DATETIME` + 数据库 `CURRENT_TIMESTAMP` / `ON UPDATE CURRENT_TIMESTAMP` |
 | 缓存 | `think\facade\Cache` | `support\Cache`（`webman/cache` 官方组件） |
 | 请求对象 | `think\Request` 单例 | `support\Request`（继承 `Webman\Http\Request`），请求级 `$this->request` |
 | 路由 | 自动多应用解析 | Webman 原生多应用默认路由（`controller_suffix => ''`），`support\Request::path()` 归一化 `module.Controller` 与自定义入口 |
