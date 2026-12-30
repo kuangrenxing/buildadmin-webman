@@ -8,7 +8,7 @@ use support\Response;
 use ba\TableManager;
 use think\facade\Db;
 use support\Cache;
-use app\common\Event;
+use Webman\Event\Event;
 use app\common\AppContext;
 use app\admin\model\AdminLog;
 use app\common\library\Upload;
@@ -209,7 +209,7 @@ class Ajax extends Backend
         } else {
             $this->error(__('Parameter error'));
         }
-        Event::trigger('cacheClearAfter', new AppContext());
+        Event::emit('cacheClearAfter', new AppContext());
         $this->success(__('Cache cleaned~'));
     }
 

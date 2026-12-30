@@ -2,11 +2,10 @@
 
 namespace app\common\service;
 
-use app\common\Service;
-use app\common\Event;
+use Webman\Event\Event;
 use app\admin\library\module\Server;
 
-class moduleService extends Service
+class moduleService
 {
     public function register(): void
     {
@@ -23,7 +22,7 @@ class moduleService extends Service
             $moduleClass = Server::getClass($item['uid']);
             if (class_exists($moduleClass)) {
                 if (method_exists($moduleClass, 'AppInit')) {
-                    Event::listen('AppInit', function () use ($moduleClass) {
+                    Event::on('AppInit', function () use ($moduleClass) {
                         $handle = new $moduleClass();
                         $handle->AppInit();
                     });

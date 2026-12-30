@@ -4,35 +4,19 @@ declare(strict_types=1);
 
 namespace app;
 
-use app\common\Event;
 use Webman\Bootstrap;
+use Webman\Event\Event;
 
 /**
  * BuildAdmin 在 Webman 下的启动引导
  *
- * 负责：加载事件监听、注册模块服务、触发 AppInit、预热语言设置。
+ * 负责：ThinkORM v4 时间戳适配、注册模块服务、触发 AppInit。
+ * 事件监听由官方 webman/event 通过 config/event.php 加载。
  */
 class ThinkBootstrap implements Bootstrap
 {
     public static function start($worker): void
     {
-        // 加载应用事件（admin / api）
-        foreach (['admin', 'api'] as $appName) {
-            $eventFile = base_path() . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . $appName . DIRECTORY_SEPARATOR . 'event.php';
-            if (!is_file($eventFile)) {
-                continue;
-            }
-            $eventConfig = include $eventFile;
-            if (!is_array($eventConfig)) {
-                continue;
-            }
-            foreach (($eventConfig['listen'] ?? []) as $event => $listeners) {
-                foreach ((array)$listeners as $listener) {
-                    Event::listen((string)$event, $listener);
-                }
-            }
-        }
-
         // ThinkORM v4 按字段类型决定自动时间戳格式，BuildAdmin 表结构统一使用 biginteger 时间戳，
         // 这里通过模型 maker 将 create_time / update_time 的写入类型统一为 int（仅在 worker 启动时注册一次）
         \think\Model::maker(function (\think\Model $model): void {
@@ -64,7 +48,7 @@ class ThinkBootstrap implements Bootstrap
 
         // 触发应用初始化事件
         try {
-            Event::trigger('AppInit');
+            Event::emit('AppInit', null);
         } catch (\Throwable $e) {
             \support\Log::channel('default')->warning('[ThinkBootstrap] AppInit failed: ' . $e->getMessage());
         }

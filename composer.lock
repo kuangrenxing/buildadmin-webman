@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "da6a883f04dc01937a474ec71f6322d5",
+    "content-hash": "7404a821b513b2135b4925ece1b4c228",
     "packages": [
         {
             "name": "cakephp/chronos",
@@ -4351,6 +4351,76 @@
                 "source": "https://github.com/webman-php/cache/tree/v2.1.4"
             },
             "time": "2026-03-24T00:54:45+00:00"
+        },
+        {
+            "name": "webman/event",
+            "version": "v1.0.5",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/webman-php/event.git",
+                "reference": "b1c3f6b70fd290e48288703d59bead0e28f9fb84"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/webman-php/event/zipball/b1c3f6b70fd290e48288703d59bead0e28f9fb84",
+                "reference": "b1c3f6b70fd290e48288703d59bead0e28f9fb84",
+                "shasum": ""
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Webman\\Event\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Webman event plugin",
+            "support": {
+                "issues": "https://github.com/webman-php/event/issues",
+                "source": "https://github.com/webman-php/event/tree/v1.0.5"
+            },
+            "time": "2023-12-04T09:22:12+00:00"
+        },
+        {
+            "name": "webman/limiter",
+            "version": "v2.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/webman-php/limiter.git",
+                "reference": "1ec4f7fd179952d321fd8de78a0427b06948b2be"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/webman-php/limiter/zipball/1ec4f7fd179952d321fd8de78a0427b06948b2be",
+                "reference": "1ec4f7fd179952d321fd8de78a0427b06948b2be",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.0",
+                "workerman/webman-framework": ">=1.5.15"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^10.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Webman\\Limiter\\": "src",
+                    "support\\limiter\\": "src/support/limiter"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Rate limiting component of Webman.",
+            "support": {
+                "issues": "https://github.com/webman-php/limiter/issues",
+                "source": "https://github.com/webman-php/limiter/tree/v2.2.0"
+            },
+            "time": "2026-02-21T07:40:48+00:00"
         },
         {
             "name": "webman/think-orm",

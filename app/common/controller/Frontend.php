@@ -3,7 +3,7 @@
 namespace app\common\controller;
 
 use Throwable;
-use app\common\Event;
+use Webman\Event\Event;
 use app\common\library\Auth;
 use app\common\exception\HttpResponseException;
 use app\common\library\token\TokenExpirationException;
@@ -68,6 +68,6 @@ class Frontend extends Api
         }
 
         // 会员验权和登录标签位
-        Event::trigger('frontendInit', $this->auth);
+        Event::emit('frontendInit', $this->auth);
     }
 }

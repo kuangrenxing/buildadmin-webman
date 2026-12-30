@@ -4,7 +4,7 @@ namespace app\common\controller;
 
 use Throwable;
 use think\Model;
-use app\common\Event;
+use Webman\Event\Event;
 use app\admin\library\Auth;
 use app\common\library\token\TokenExpirationException;
 
@@ -166,7 +166,7 @@ class Backend extends Api
         }
 
         // 管理员验权和登录标签位
-        Event::trigger('backendInit', $this->auth);
+        Event::emit('backendInit', $this->auth);
     }
 
     /**

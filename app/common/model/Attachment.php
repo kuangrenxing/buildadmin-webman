@@ -4,7 +4,7 @@ namespace app\common\model;
 
 use Throwable;
 use think\Model;
-use app\common\Event;
+use Webman\Event\Event;
 use app\admin\model\Admin;
 use app\common\library\Upload;
 use think\model\relation\BelongsTo;
@@ -86,7 +86,7 @@ class Attachment extends Model
      */
     protected static function onAfterInsert($model): void
     {
-        Event::trigger('AttachmentInsert', $model);
+        Event::emit('AttachmentInsert', $model);
 
         if (!$model->last_upload_time) {
             $model->quote            = 1;
@@ -100,7 +100,7 @@ class Attachment extends Model
      */
     protected static function onAfterDelete($model): void
     {
-        Event::trigger('AttachmentDel', $model);
+        Event::emit('AttachmentDel', $model);
 
         $driver = $model->getUpload()->getDriver($model->storage, false);
         if ($driver && $driver->exists($model->url)) {

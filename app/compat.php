@@ -32,10 +32,10 @@ if (!function_exists('parse_name')) {
 
 if (!function_exists('event')) {
     /**
-     * 触发事件（兼容 ThinkPHP event()）
+     * 触发事件（委托 Webman 官方事件组件 webman/event）
      */
-    function event(string $event, mixed $params = null): mixed
+    function event(string $event, mixed $params = null): array|null
     {
-        return \app\common\Event::trigger($event, $params);
+        return \Webman\Event\Event::emit($event, $params);
     }
 }

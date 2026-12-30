@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace app\middleware;
 
-use support\Cache;
-use Webman\MiddlewareInterface;
 use Webman\Http\Request;
 use Webman\Http\Response;
+use Webman\MiddlewareInterface;
+use Webman\Limiter\Limiter;
 
 /**
- * ThinkPHP Throttle 中间件兼容实现（固定窗口计数）
+ * 访问频率限制（基于 Webman 官方限流器 webman/limiter）
+ * 文档：https://www.workerman.net/doc/webman/components/rate-limiter.html
+ *
+ * 保留 BuildAdmin config/throttle.php 的配置语义，计数与窗口管理委托官方 Limiter。
  */
 class Throttle implements MiddlewareInterface
 {
@@ -26,25 +29,22 @@ class Throttle implements MiddlewareInterface
             return $handler($request);
         }
 
+        $methods = $config['visit_method'] ?? [];
+        if (is_array($methods) && $methods && !in_array($request->method(), $methods, true)) {
+            return $handler($request);
+        }
+
         [$max, $window] = $this->parseRate((string)$rate);
         if ($max <= 0 || $window <= 0) {
             return $handler($request);
         }
 
         $prefix = (string)($config['prefix'] ?? 'throttle_');
-        $key    = $prefix . $request->getRealIp();
+        $key    = $prefix . ($request->getRealIp() ?: 'unknown');
         $now    = time();
-        $bucket = (int)floor($now / $window);
 
-        $data = Cache::get($key);
-        if (!is_array($data) || ($data['bucket'] ?? null) !== $bucket) {
-            $data = ['bucket' => $bucket, 'count' => 0];
-        }
-        $data['count']++;
-        Cache::set($key, $data, $window * 2);
-
-        if ($data['count'] > $max) {
-            $wait = max(1, ($bucket + 1) * $window - $now);
+        if (!Limiter::attempt($key, $max, $window)) {
+            $wait = max(1, (int)(ceil($now / $window) * $window - $now));
             $fail = $config['visit_fail_response'] ?? null;
             if (is_callable($fail)) {
                 $response = $fail($this, $request, $wait);
@@ -64,10 +64,8 @@ class Throttle implements MiddlewareInterface
         $response = $handler($request);
 
         if (!empty($config['visit_enable_show_rate_limit'])) {
-            $remaining = max(0, $max - $data['count']);
             $response = $response->withHeader('X-RateLimit-Limit', (string)$max)
-                ->withHeader('X-RateLimit-Remaining', (string)$remaining)
-                ->withHeader('X-RateLimit-Reset', (string)(($bucket + 1) * $window));
+                ->withHeader('X-RateLimit-Reset', (string)(ceil($now / $window) * $window));
         }
 
         return $response;

@@ -6,7 +6,7 @@ use ba\Filesystem;
 use support\Response;
 use think\facade\Db;
 use app\common\Lang;
-use app\common\Event;
+use Webman\Event\Event;
 
 use voku\helper\AntiXSS;
 use app\admin\model\Config as configModel;
@@ -155,7 +155,7 @@ if (!function_exists('full_url')) {
     function full_url(string $relativeUrl = '', string|bool $domain = true, string $default = ''): string
     {
         // 存储/上传资料配置
-        Event::trigger('uploadConfigInit', new AppContext());
+        Event::emit('uploadConfigInit', new AppContext());
 
         $cdnUrl = config('buildadmin.cdn_url');
         if (!$cdnUrl) {
@@ -440,7 +440,7 @@ if (!function_exists('get_upload_config')) {
     function get_upload_config(): array
     {
         // 存储/上传资料配置
-        Event::trigger('uploadConfigInit', new AppContext());
+        Event::emit('uploadConfigInit', new AppContext());
 
         $uploadConfig             = config('upload');
         $uploadConfig['max_size'] = Filesystem::fileUnitToByte($uploadConfig['max_size']);

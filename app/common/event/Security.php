@@ -17,8 +17,12 @@ class Security
 {
     protected array $listenAction = ['edit', 'del'];
 
-    public function handle(Request $request): bool
+    public function handle(): bool
     {
+        $request = request();
+        if (!$request instanceof Request) {
+            return true;
+        }
         $action = $request->action(true);
         if (!in_array($action, $this->listenAction) || (!$request->isPost() && !$request->isDelete())) {
             return true;

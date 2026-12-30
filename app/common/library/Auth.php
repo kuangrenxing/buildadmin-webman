@@ -5,7 +5,7 @@ namespace app\common\library;
 use Throwable;
 use ba\Random;
 use think\facade\Db;
-use app\common\Event;
+use Webman\Event\Event;
 
 use app\common\model\User;
 use think\facade\Validate;
@@ -227,7 +227,7 @@ class Auth extends \ba\Auth
                 $this->model->resetPassword($this->model->id, $password);
             }
 
-            Event::trigger('userRegisterSuccess', $this->model);
+            Event::emit('userRegisterSuccess', $this->model);
         } catch (Throwable $e) {
             $this->setError($e->getMessage());
             Db::rollback();
