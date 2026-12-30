@@ -102,7 +102,7 @@ export interface FieldItem {
     length: number
     precision: number
     default?: string
-    defaultType: 'INPUT' | 'EMPTY STRING' | 'NULL' | 'NONE'
+    defaultType: 'INPUT' | 'EMPTY STRING' | 'NULL' | 'NONE' | 'CURRENT_TIMESTAMP'
     null: boolean
     primaryKey: boolean
     unsigned: boolean
@@ -187,21 +187,31 @@ export const fieldItem: {
             title: i18n.global.t('Update time'),
             name: 'update_time',
             comment: i18n.global.t('Update time'),
-            designType: 'timestamp',
+            designType: 'datetime',
+            type: 'datetime',
+            length: 0,
+            precision: 0,
+            default: 'CURRENT_TIMESTAMP',
+            defaultType: 'CURRENT_TIMESTAMP',
             formBuildExclude: true,
+            ...npuaFalse(),
             table: {},
             form: {},
-            ...fieldData.datetime,
         },
         {
             title: i18n.global.t('Create time'),
             name: 'create_time',
             comment: i18n.global.t('Create time'),
-            designType: 'timestamp',
+            designType: 'datetime',
+            type: 'datetime',
+            length: 0,
+            precision: 0,
+            default: 'CURRENT_TIMESTAMP',
+            defaultType: 'CURRENT_TIMESTAMP',
             formBuildExclude: true,
+            ...npuaFalse(),
             table: {},
             form: {},
-            ...fieldData.datetime,
         },
         {
             title: i18n.global.t('crud.state.Remote Select (association table)'),

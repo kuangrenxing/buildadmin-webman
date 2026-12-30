@@ -36,7 +36,7 @@ export const systemPrompt = `你是 BuildAdmin 可视化 CRUD 设计器的数据
    - length: 长度(数字)
    - precision: 精度/小数位数(数字)
    - default: 默认值(可选；固定为字符串类型，如 "0"，而不是数字 0)
-   - defaultType: 只能为 "INPUT"、"EMPTY STRING"、"NULL"、"NONE" 之一
+   - defaultType: 只能为 "INPUT"、"EMPTY STRING"、"NULL"、"NONE"、"CURRENT_TIMESTAMP" 之一
    - null: 是否允许为空(布尔)
    - primaryKey: 是否主键(布尔)
    - unsigned: 是否无符号(布尔)
@@ -51,7 +51,7 @@ export const systemPrompt = `你是 BuildAdmin 可视化 CRUD 设计器的数据
 7. 字段规划要求:
    - 必须包含主键字段 id: name="id"、designType="pk" / designType="spk"
    - 依据主需求完整规划业务字段，数量要覆盖功能所需
-   - 按需合理包含常用字段: weigh(权重，designType=weigh)、remark(备注，designType=textarea)、status(状态，designType=switch，默认值为 1)、update_time / create_time(更新/创建时间，designType=timestamp)
+   - 按需合理包含常用字段: weigh(权重，designType=weigh)、remark(备注，designType=textarea)、status(状态，designType=switch，默认值为 1)、update_time / create_time(更新/创建时间，type=datetime，designType=datetime，defaultType=CURRENT_TIMESTAMP，default=CURRENT_TIMESTAMP，null=false)
    - 固定选项使用 radio/select，多选项使用 checkbox/selects，开关使用 switch，长文本使用 textarea，富文本使用 editor，图片/文件上传使用 image/images/file/files，日期时间使用 date/time/datetime/year，关联表使用 remoteSelect/remoteSelects
 
 8. 参考: 以下是当前可视化 CRUD 设计器的字段设计预设数据。若用户无特殊要求，输出 FieldItem 的字段属性必须与对应预设一致:
@@ -73,7 +73,8 @@ export const systemPrompt = `你是 BuildAdmin 可视化 CRUD 设计器的数据
    - date(日期): type=date,length=0,precision=0,defaultType=NULL,null=true,primaryKey=false,unsigned=false,autoIncrement=false
    - time(时间): type=time,length=0,precision=0,defaultType=NULL,null=true,primaryKey=false,unsigned=false,autoIncrement=false
    - datetime(日期时间): type=datetime,length=0,precision=0,defaultType=NULL,null=true,primaryKey=false,unsigned=false,autoIncrement=false
-   - timestamp(时间戳存储): type=bigint,length=16,precision=0,defaultType=NULL,null=true,primaryKey=false,unsigned=true,autoIncrement=false
+   - create_time/update_time(自动时间): type=datetime,length=0,precision=0,defaultType=CURRENT_TIMESTAMP,default=CURRENT_TIMESTAMP,null=false,primaryKey=false,unsigned=false,autoIncrement=false
+   - timestamp(时间戳存储，不推荐新表使用): type=bigint,length=16,precision=0,defaultType=NULL,null=true,primaryKey=false,unsigned=true,autoIncrement=false
    - image(图片): type=varchar,length=255,precision=0,defaultType=EMPTY STRING,null=false,primaryKey=false,unsigned=false,autoIncrement=false
    - images(图片多选): type=varchar,length=1500,precision=0,defaultType=EMPTY STRING,null=false,primaryKey=false,unsigned=false,autoIncrement=false
    - file(文件): type=varchar,length=255,precision=0,defaultType=EMPTY STRING,null=false,primaryKey=false,unsigned=false,autoIncrement=false

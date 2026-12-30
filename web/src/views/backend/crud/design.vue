@@ -318,6 +318,7 @@
                                     <el-option label="EMPTY STRING（空字符串）" value="EMPTY STRING" />
                                     <el-option label="NULL" value="NULL" />
                                     <el-option label="无（不设默认值）" value="NONE" />
+                                    <el-option label="CURRENT_TIMESTAMP（数据库当前时间）" value="CURRENT_TIMESTAMP" />
                                 </el-select>
                                 <el-input
                                     v-if="state.fields[state.activateField].defaultType == 'INPUT'"
@@ -1376,7 +1377,7 @@ const normalizeAIDesignField = (raw: Partial<FieldItem>): FieldItem => {
     const precision = Number(raw.precision)
     if (Number.isFinite(precision)) field.precision = precision
 
-    const validDefaultTypes = ['INPUT', 'EMPTY STRING', 'NULL', 'NONE']
+    const validDefaultTypes = ['INPUT', 'EMPTY STRING', 'NULL', 'NONE', 'CURRENT_TIMESTAMP']
     if (raw.defaultType && validDefaultTypes.includes(raw.defaultType.toUpperCase())) {
         field.defaultType = raw.defaultType.toUpperCase() as FieldItem['defaultType']
     }
