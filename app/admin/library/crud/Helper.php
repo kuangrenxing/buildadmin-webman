@@ -358,8 +358,9 @@ class Helper
             return ['values' => $dataTypeLimit];
         } elseif ($dataTypeLimit && $dataTypeLimit[0]) {
             return ['limit' => $dataTypeLimit[0]];
-        } elseif (isset($field['length'])) {
-            return ['limit' => $field['length']];
+        } elseif (isset($field['length']) && (int)$field['length'] > 0) {
+            // 忽略 0 值，避免 Phinx 为 datetime/date/text 等无长度类型生成 DATETIME(0) 之类非法定义
+            return ['limit' => (int)$field['length']];
         }
         return [];
     }
