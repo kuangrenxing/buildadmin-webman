@@ -383,6 +383,8 @@ class Backend extends Api
      */
     protected function getOperatorByAlias(string $operator): string
     {
+        // filter() 会将 > / < 转义为实体，先还原再匹配操作符别名
+        $operator = html_entity_decode($operator, ENT_QUOTES | ENT_HTML401, 'UTF-8');
         $alias = [
             'ne'  => '<>',
             'eq'  => '=',
