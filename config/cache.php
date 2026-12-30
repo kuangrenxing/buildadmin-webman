@@ -11,6 +11,11 @@ return [
             'driver' => 'file',
             'path'   => runtime_path('cache'),
         ],
+        'redis' => [
+            'driver'     => 'redis',
+            'connection' => 'default',
+        ],
+        // 进程内数组缓存无淘汰机制，常驻内存下持续写入会导致内存增长，仅用于单元测试
         'array' => [
             'driver' => 'array',
         ],
