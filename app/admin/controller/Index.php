@@ -44,7 +44,7 @@ class Index extends Backend
                 'cdnUrlParams' => config('buildadmin.cdn_url_params'),
             ],
             'terminal'   => [
-                'phpDevelopmentServer' => str_contains($_SERVER['SERVER_SOFTWARE'] ?? '', 'Development Server'),
+                'phpDevelopmentServer' => str_contains((string)$this->request->server('SERVER_SOFTWARE', ''), 'Development Server'),
                 'npmPackageManager'    => config('terminal.npm_package_manager'),
             ]
         ]);
