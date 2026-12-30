@@ -229,24 +229,31 @@ class Backend extends Api
                 $fieldName = $mainTableAlias . $field['field'];
             }
 
-            // 日期时间（DATETIME 字段直接使用 Y-m-d H:i:s 字符串比较，避免 strtotime 转时间戳）
-            if (isset($field['render']) && $field['render'] == 'datetime') {
-                if ($field['operator'] == 'RANGE') {
-                    $datetimeArr = explode(',', $field['val']);
-                    if (!isset($datetimeArr[1])) {
+            // 日期时间（DATETIME 字段直接使用 Y-m-d H:i:s 字符串比较，避免转时间戳）
+            $isDatetime = isset($field['render']) && $field['render'] == 'datetime';
+            if ($isDatetime) {
+                if ($field['operator'] == 'RANGE' || $field['operator'] == 'NOT RANGE') {
+                    $datetimeArr = explode(',', (string)$field['val']);
+                    if (!isset($datetimeArr[0]) || trim($datetimeArr[0]) === '') {
+                        $operator    = $field['operator'] == 'RANGE' ? '<=' : '>';
+                        $datetimeVal = trim($datetimeArr[1] ?? '');
+                    } elseif (!isset($datetimeArr[1]) || trim($datetimeArr[1]) === '') {
+                        $operator    = $field['operator'] == 'RANGE' ? '>=' : '<';
+                        $datetimeVal = trim($datetimeArr[0]);
+                    } else {
+                        $operator    = str_replace('RANGE', 'BETWEEN', $field['operator']);
+                        $datetimeVal = [trim($datetimeArr[0]), trim($datetimeArr[1])];
+                    }
+                    if ($datetimeVal === '' || $datetimeVal === []) {
                         continue;
                     }
-                    $datetimeArr = array_values(array_filter(array_map('trim', $datetimeArr)));
-                    if (count($datetimeArr) < 2) {
-                        continue;
-                    }
-                    $where[] = [$fieldName, str_replace('RANGE', 'BETWEEN', $field['operator']), $datetimeArr];
+                    $where[] = [$fieldName, $operator, $datetimeVal];
                     continue;
                 }
                 if ($field['val'] === '') {
                     continue;
                 }
-                $where[] = [$fieldName, '=', $field['val']];
+                $where[] = [$fieldName, $field['operator'], (string)$field['val']];
                 continue;
             }
 
@@ -280,7 +287,8 @@ class Backend extends Api
                 case '>=':
                 case '<':
                 case '<=':
-                    $where[] = [$fieldName, $field['operator'], intval($field['val'])];
+                    // DATETIME 字段保留字符串比较，避免 '2026-12-30 10:00:00' 被 intval 截断为 2026
+                    $where[] = [$fieldName, $field['operator'], $isDatetime ? (string)$field['val'] : intval($field['val'])];
                     break;
                 case 'FIND_IN_SET':
                     if (is_array($field['val'])) {
