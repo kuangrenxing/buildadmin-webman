@@ -1045,7 +1045,7 @@ class Helper
             . self::tab() . "}\n";
     }
 
-    public static function writeModelFile(string $tablePk, array $fieldsMap, array $modelData, array $modelFile): void
+    public static function writeModelFile(string $tablePk, array $modelData, array $modelFile): void
     {
         $options = [
             'name' => $modelData['name'],

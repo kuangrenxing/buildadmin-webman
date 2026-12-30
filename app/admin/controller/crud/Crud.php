@@ -261,7 +261,7 @@ class Crud extends Backend
             Helper::writeWebLangFile($this->langTsData, $webLangDir);
 
             // 写入模型代码
-            Helper::writeModelFile($tablePk, $fieldsMap, $this->modelData, $modelFile);
+            Helper::writeModelFile($tablePk, $this->modelData, $modelFile);
 
             // 写入控制器代码
             Helper::writeControllerFile($this->controllerData, $controllerFile);
@@ -751,7 +751,7 @@ class Crud extends Backend
                             'field' => $joinFieldsMap[$weighKey]
                         ]);
                     }
-                    Helper::writeModelFile($joinTablePk, $joinFieldsMap, $joinModelData, $joinModelFile);
+                    Helper::writeModelFile($joinTablePk, $joinModelData, $joinModelFile);
                 }
                 $field['form']['remote-model'] = $joinModelFile['rootFileName'];
             }
