@@ -5,7 +5,7 @@
  * 文档：https://www.workerman.net/doc/webman/db/cache.html
  */
 return [
-    'default' => env('cache.driver', 'file'),
+    'default' => getenv('CACHE_DRIVER') ?: 'file',
     'stores'  => [
         'file'  => [
             'driver' => 'file',

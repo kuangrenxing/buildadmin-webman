@@ -11,7 +11,7 @@ use Workerman\Worker;
 ini_set('display_errors', 'on');
 error_reporting(E_ALL);
 
-// .env 由 app/compat.php 的 env() 按 BuildAdmin 的 [SECTION] 格式解析，无需 Dotenv
+// .env 由 Webman 官方 vlucas/phpdotenv 组件在 support/bootstrap.php 中加载，配置使用 getenv() 读取
 
 App::loadAllConfig(['route']);
 

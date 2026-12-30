@@ -299,7 +299,7 @@ class Crud extends Backend
                 'id'     => $crudLogId ?? 0,
                 'status' => 'error',
             ]);
-            if (env('app_debug', false)) throw $e;
+            if (filter_var(getenv('APP_DEBUG'), FILTER_VALIDATE_BOOLEAN)) throw $e;
             $this->error($e->getMessage());
         }
 

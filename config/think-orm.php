@@ -1,31 +1,31 @@
 <?php
 /**
  * ThinkORM 配置（Webman 插件 webman/think-orm）
- * 兼容 BuildAdmin 的 .env [DATABASE] 配置段
+ * 环境变量由官方 vlucas/phpdotenv 组件加载，文档：https://www.workerman.net/doc/webman/components/env.html
  */
 
 return [
-    'default' => env('database.driver', 'mysql'),
+    'default' => getenv('DATABASE_DRIVER') ?: 'mysql',
     'connections' => [
         'mysql' => [
-            'type' => env('database.type', 'mysql'),
-            'hostname' => env('database.hostname', '127.0.0.1'),
-            'database' => env('database.database', 'buildadmin_webman'),
-            'username' => env('database.username', 'root'),
-            'password' => env('database.password', '123456'),
-            'hostport' => env('database.hostport', '3306'),
+            'type' => getenv('DATABASE_TYPE') ?: 'mysql',
+            'hostname' => getenv('DATABASE_HOSTNAME') ?: '127.0.0.1',
+            'database' => getenv('DATABASE_DATABASE') ?: 'buildadmin_webman',
+            'username' => getenv('DATABASE_USERNAME') ?: 'root',
+            'password' => getenv('DATABASE_PASSWORD') ?: '123456',
+            'hostport' => getenv('DATABASE_HOSTPORT') ?: '3306',
             'params' => [
                 \PDO::ATTR_TIMEOUT => 3,
             ],
-            'charset' => env('database.charset', 'utf8mb4'),
-            'prefix' => env('database.prefix', 'ba_'),
+            'charset' => getenv('DATABASE_CHARSET') ?: 'utf8mb4',
+            'prefix' => getenv('DATABASE_PREFIX') ?: 'ba_',
             'deploy' => 0,
             'rw_separate' => false,
             'master_num' => 1,
             'slave_no' => '',
             'fields_strict' => true,
             'break_reconnect' => true,
-            'trigger_sql' => (bool)env('app_debug', false),
+            'trigger_sql' => filter_var(getenv('APP_DEBUG'), FILTER_VALIDATE_BOOLEAN),
             'fields_cache' => false,
             // 连接池配置
             'pool' => [

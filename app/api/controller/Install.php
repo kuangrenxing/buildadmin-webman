@@ -109,7 +109,7 @@ class Install extends Api
         if ($this->isInstallComplete()) {
             $this->error(__('The system has completed installation. If you need to reinstall, please delete the %s file first', ['public/' . self::$lockFileName]), []);
         }
-        if (env('database.type')) {
+        if (getenv('DATABASE_TYPE')) {
             $this->error(__('The .env file with database configuration was detected. Please clean up and try again!'));
         }
 
@@ -456,41 +456,23 @@ class Install extends Api
             $connect['pdo']->exec($sql);
         }
 
-        // 写入数据库配置文件
-        $dbConfigFile    = config_path() . self::$dbConfigFileName;
-        $dbConfigContent = @file_get_contents($dbConfigFile);
-        $callback        = function ($matches) use ($databaseParam) {
-            $value = $databaseParam[$matches[1]] ?? '';
-            return "'$matches[1]'$matches[2]=>$matches[3]env('database.$matches[1]', '$value'),";
-        };
-        $dbConfigText    = preg_replace_callback("/'(hostname|database|username|password|hostport|prefix)'(\s+)=>(\s+)env\('database\.(.*)',\s+'(.*)'\),/", $callback, $dbConfigContent);
-        $result          = @file_put_contents($dbConfigFile, $dbConfigText);
-        if (!$result) {
-            $this->error(__('File has no write permission:%s', ['config/' . self::$dbConfigFileName]));
-        }
-
-        // 写入.env-example文件
-        $envFile        = root_path() . '.env-example';
-        $envFileContent = @file_get_contents($envFile);
-        if ($envFileContent) {
-            $databasePos = stripos($envFileContent, '[DATABASE]');
-            if ($databasePos !== false) {
-                // 清理已有数据库配置
-                $envFileContent = substr($envFileContent, 0, $databasePos);
-            }
-            $envFileContent .= "\n" . '[DATABASE]' . "\n";
-            $envFileContent .= 'TYPE = mysql' . "\n";
-            $envFileContent .= 'HOSTNAME = ' . $databaseParam['hostname'] . "\n";
-            $envFileContent .= 'DATABASE = ' . $databaseParam['database'] . "\n";
-            $envFileContent .= 'USERNAME = ' . $databaseParam['username'] . "\n";
-            $envFileContent .= 'PASSWORD = ' . $databaseParam['password'] . "\n";
-            $envFileContent .= 'HOSTPORT = ' . $databaseParam['hostport'] . "\n";
-            $envFileContent .= 'PREFIX = ' . $databaseParam['prefix'] . "\n";
-            $envFileContent .= 'CHARSET = utf8mb4' . "\n";
-            $envFileContent .= 'DEBUG = true' . "\n";
-            $result         = @file_put_contents($envFile, $envFileContent);
-            if (!$result) {
-                $this->error(__('File has no write permission:%s', ['/' . $envFile]));
+        // Webman 使用官方 vlucas/phpdotenv 组件加载扁平 .env，无需改写 config/think-orm.php
+        $envContent = "APP_DEBUG=true\n"
+            . "APP_DEFAULT_TIMEZONE=Asia/Shanghai\n"
+            . "LANG_DEFAULT_LANG=zh-cn\n"
+            . "DATABASE_TYPE=mysql\n"
+            . 'DATABASE_HOSTNAME=' . $databaseParam['hostname'] . "\n"
+            . 'DATABASE_DATABASE=' . $databaseParam['database'] . "\n"
+            . 'DATABASE_USERNAME=' . $databaseParam['username'] . "\n"
+            . 'DATABASE_PASSWORD=' . $databaseParam['password'] . "\n"
+            . 'DATABASE_HOSTPORT=' . $databaseParam['hostport'] . "\n"
+            . 'DATABASE_CHARSET=utf8mb4' . "\n"
+            . 'DATABASE_PREFIX=' . $databaseParam['prefix'] . "\n"
+            . "CACHE_DRIVER=file\n";
+        foreach (['.env', '.env-example'] as $envName) {
+            $envFile = root_path() . $envName;
+            if (@file_put_contents($envFile, $envContent) === false) {
+                $this->error(__('File has no write permission:%s', ['/' . $envName]));
             }
         }
 

@@ -15,9 +15,9 @@
 use support\Request;
 
 return [
-    'debug' => (bool)env('app_debug', true),
+    'debug' => filter_var(getenv('APP_DEBUG') ?: 'true', FILTER_VALIDATE_BOOLEAN),
     'error_reporting' => E_ALL,
-    'default_timezone' => env('app.default_timezone', 'Asia/Shanghai'),
+    'default_timezone' => getenv('APP_DEFAULT_TIMEZONE') ?: 'Asia/Shanghai',
     'request_class' => Request::class,
     'public_path' => base_path() . DIRECTORY_SEPARATOR . 'public',
     'runtime_path' => base_path(false) . DIRECTORY_SEPARATOR . 'runtime',

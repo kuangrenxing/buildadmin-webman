@@ -20,6 +20,11 @@ $baseDir = dirname(__DIR__);
 
 require $baseDir . '/vendor/autoload.php';
 
+// 加载 .env（Webman 官方 vlucas/phpdotenv 组件）
+if (class_exists(\Dotenv\Dotenv::class) && is_file($baseDir . '/.env')) {
+    \Dotenv\Dotenv::createUnsafeMutable($baseDir)->load();
+}
+
 // 加载 Webman 配置
 \Webman\Config::load($baseDir . '/config', ['route', 'middleware', 'process', 'server', 'static', 'exception', 'bootstrap']);
 

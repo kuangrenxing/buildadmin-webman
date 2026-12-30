@@ -8,62 +8,11 @@ use think\helper\Str;
 
 if (!function_exists('root_path')) {
     /**
-     * 应用根目录路径（等价 ThinkPHP root_path）
+     * 应用根目录路径（委托 Webman 原生 base_path，保留尾随分隔符以兼容 BuildAdmin 拼接）
      */
     function root_path(string $path = ''): string
     {
-        $root = base_path() . DIRECTORY_SEPARATOR;
-        return $path === '' ? $root : $root . ltrim($path, '/\\');
-    }
-}
-
-if (!function_exists('env')) {
-    /**
-     * 读取 .env（兼容 Webman 的扁平 KEY=VALUE 与 BuildAdmin 的 [SECTION] KEY=VALUE 两种格式）
-     */
-    function env(string $key, mixed $default = null): mixed
-    {
-        static $env = null;
-        if ($env === null) {
-            $env = [];
-            $file = base_path() . DIRECTORY_SEPARATOR . '.env';
-            if (is_file($file)) {
-                $parsed = @parse_ini_file($file, true, INI_SCANNER_RAW);
-                if (is_array($parsed)) {
-                    foreach ($parsed as $section => $item) {
-                        if (is_array($item)) {
-                            $prefix = strtolower((string)$section);
-                            foreach ($item as $k => $v) {
-                                $env[$prefix . '.' . strtolower((string)$k)] = $v;
-                                $env[$prefix . '_' . strtolower((string)$k)] = $v;
-                            }
-                        } else {
-                            $env[strtolower((string)$section)] = $item;
-                        }
-                    }
-                }
-            }
-        }
-        $k    = strtolower($key);
-        $norm = str_replace('.', '_', $k);
-        $value = $env[$k] ?? $env[$norm] ?? null;
-        if ($value === null) {
-            $value = getenv($key);
-            if ($value === false) {
-                $value = getenv(strtoupper($norm));
-            }
-            if ($value === false) {
-                return $default;
-            }
-        }
-        if (is_string($value)) {
-            $lower = strtolower(trim($value));
-            if ($lower === 'true' || $lower === '(true)') return true;
-            if ($lower === 'false' || $lower === '(false)') return false;
-            if ($lower === 'null' || $lower === '(null)') return null;
-            if ($lower === 'empty' || $lower === '(empty)') return '';
-        }
-        return $value;
+        return rtrim(base_path($path), '/\\') . DIRECTORY_SEPARATOR;
     }
 }
 
