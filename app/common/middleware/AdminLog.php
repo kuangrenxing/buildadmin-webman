@@ -1,23 +1,30 @@
 <?php
 
+declare(strict_types=1);
+
 namespace app\common\middleware;
 
-use Closure;
-use Throwable;
-
 use app\admin\model\AdminLog as AdminLogModel;
+use Throwable;
+use Webman\Http\Request;
+use Webman\Http\Response;
+use Webman\MiddlewareInterface;
 
-class AdminLog
+/**
+ * 写入管理日志（Webman 原生中间件）
+ */
+class AdminLog implements MiddlewareInterface
 {
-    /**
-     * 写入管理日志
-     * @throws Throwable
-     */
-    public function handle($request, Closure $next)
+    public function process(Request $request, callable $handler): Response
     {
-        $response = $next($request);
-        if (($request->isPost() || $request->isDelete()) && config('buildadmin.auto_write_admin_log')) {
-            AdminLogModel::instance()->record();
+        /** @var Response $response */
+        $response = $handler($request);
+        if (($request->method() === 'POST' || $request->method() === 'DELETE') && config('buildadmin.auto_write_admin_log')) {
+            try {
+                AdminLogModel::instance()->record();
+            } catch (Throwable $e) {
+                \support\Log::channel('default')->error('[AdminLog] ' . $e->getMessage());
+            }
         }
         return $response;
     }

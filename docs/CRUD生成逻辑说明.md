@@ -30,7 +30,7 @@
 - 为空时：按表名解析，如 `test` → `app/admin/controller/Test.php`
 - 有值时：按自定义路径解析，会去掉 `app/admin/controller` 前缀后按剩余部分生成
 
-**Webman 适配**：目录保持 `app/admin/controller/`，由 `app\Dispatch` 动态分发，无需在 `config/route.php` 中登记新路由；生成代码沿用 BuildAdmin 风格的 `$this->success()` / `$this->error()`，由 `Dispatch` 统一捕获转换为 Webman 响应。
+**Webman 适配**：目录保持 `app/admin/controller/`，由 Webman 原生多应用默认路由解析（`config/app.php` 中 `controller_suffix => ''`），无需在 `config/route.php` 中登记新路由；生成代码沿用 BuildAdmin 风格的 `$this->success()` / `$this->error()`，由 `config/exception.php` 注册的 `app\exception\Handler` 统一转换为 Webman 响应。
 
 ---
 
@@ -133,7 +133,9 @@
 | 默认连接 | `config('database.default')` | `config('think-orm.default', 'mysql')` |
 | 缓存 | `think\facade\Cache` | `support\Cache`（`webman/cache` 官方组件） |
 | 请求对象 | `think\Request` 单例 | `support\Request`（继承 `Webman\Http\Request`），请求级 `$this->request` |
-| 路由 | 自动多应用解析 | `app\Dispatch` 动态分发 + 多级通配，支持 `module.Controller` |
+| 路由 | 自动多应用解析 | Webman 原生多应用默认路由（`controller_suffix => ''`），`support\Request::path()` 归一化 `module.Controller` 与自定义入口 |
+| 中间件 | `app/*/middleware.php` | `config/middleware.php` 按 `admin`/`api` 应用原生配置，中间件实现 `Webman\MiddlewareInterface` |
+| 异常 | `think\exception\Handle` | `config/exception.php` 注册 `app\exception\Handler`，统一渲染 BuildAdmin JSON |
 | 控制器初始化 | `initialize()` 自动调用 | `BaseController::__construct()` 绑定当前请求后调用 `$this->initialize()` |
 | 流式输出 | `echo` / `ob_flush` / `flush` | `app\admin\library\crud\StreamResponse` 通过 `$request->connection->send()` 推送 |
 | XSS 过滤 | `$request->filter('clean_xss')` | `support\Request::filter('clean_xss')`，由 Backend trait 在 add/edit 时应用 |

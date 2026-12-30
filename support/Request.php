@@ -202,11 +202,50 @@ class Request extends WebmanRequest
     }
 
     /**
-     * 获取控制器名（原始值如 auth.Admin；$convert=true 时返回小写）
+     * 获取请求路径（Webman 原生默认路由使用此值解析控制器）
+     *
+     * BuildAdmin 前端存在两类 ThinkPHP 风格的路径，这里在请求入口归一化为
+     * Webman 多应用默认路由可识别的多级路径，避免自建分发器：
+     *   /admin/auth.AdminLog/index        -> /admin/auth/AdminLog/index
+     *   /admin_xxxx.php/auth.Rule/index   -> /admin/auth/Rule/index
+     * 原始 URI 仍由 uri() 保留，供访问日志等使用。
+     */
+    public function path(): string
+    {
+        $path = parent::path();
+        $segments = explode('/', trim($path, '/'));
+        if (!$segments || $segments[0] === '') {
+            return $path;
+        }
+
+        // 自定义后台入口：xxx.php 统一映射到 admin 应用
+        if (preg_match('/^[a-zA-Z0-9_\-]+\.php$/', $segments[0]) && $segments[0] !== 'index.php') {
+            $segments[0] = 'admin';
+        }
+
+        if (($segments[0] === 'admin' || $segments[0] === 'api') && isset($segments[1]) && str_contains($segments[1], '.')) {
+            $segments[1] = str_replace('.', '/', $segments[1]);
+        }
+
+        return '/' . implode('/', $segments);
+    }
+
+    /**
+     * 获取控制器名（Webman 默认路由赋值为 FQCN，转换为 BuildAdmin 风格）
+     *
+     * app\admin\controller\Ajax            -> Ajax
+     * app\admin\controller\auth\AdminLog   -> auth.AdminLog
+     * $convert=true 时返回小写
      */
     public function controller(bool $convert = false): string
     {
         $controller = is_string($this->controller) ? $this->controller : '';
+        if (str_contains($controller, '\\controller\\')) {
+            $relative = explode('\\controller\\', $controller, 2)[1];
+            $parts    = explode('\\', $relative);
+            $class    = array_pop($parts);
+            $controller = ($parts ? implode('.', $parts) . '.' : '') . ucfirst($class);
+        }
         return $convert ? strtolower($controller) : $controller;
     }
 

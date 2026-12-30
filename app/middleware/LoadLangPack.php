@@ -37,8 +37,10 @@ class LoadLangPack implements MiddlewareInterface
         Lang::reset();
         Lang::setLangSet((string)$lang);
 
-        $path = trim((string)$request->path(), '/');
-        $app  = explode('/', $path)[0] ?? '';
+        $app = is_string($request->app ?? null) ? $request->app : '';
+        if ($app === '') {
+            $app = explode('/', trim((string)$request->path(), '/'))[0] ?? '';
+        }
         if (in_array($app, ['admin', 'api'], true)) {
             Lang::load(app_path() . DIRECTORY_SEPARATOR . $app . '/lang/' . $lang . '.php');
         }

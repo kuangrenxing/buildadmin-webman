@@ -13,5 +13,6 @@
  */
 
 return [
-    '' => support\exception\Handler::class,
+    // Webman 原生多应用异常配置，统一渲染 BuildAdmin JSON 错误格式
+    '' => app\exception\Handler::class,
 ];

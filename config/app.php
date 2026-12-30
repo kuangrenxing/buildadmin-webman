@@ -21,17 +21,11 @@ return [
     'request_class' => Request::class,
     'public_path' => base_path() . DIRECTORY_SEPARATOR . 'public',
     'runtime_path' => base_path(false) . DIRECTORY_SEPARATOR . 'runtime',
-    'controller_suffix' => 'Controller',
+    // BuildAdmin 控制器类名无 Controller 后缀，交由 Webman 原生默认路由解析
+    'controller_suffix' => '',
     'controller_reuse' => false,
 
-    // ===== BuildAdmin 应用配置（兼容 config/app.php 中的读取） =====
-    'app_host' => env('app.host', ''),
-    'app_namespace' => '',
-    'with_route' => true,
-    'default_app' => 'api',
+    // BuildAdmin 后台入口配置页会读写 app_map；Webman 路由不依赖此键，
+    // 任意 xxx.php 后台入口由 support\Request::path() 归一化到 admin 应用。
     'app_map' => [],
-    'domain_bind' => [],
-    'deny_app_list' => ['common'],
-    'error_message' => '页面错误！请稍后再试～',
-    'show_error_msg' => false,
 ];

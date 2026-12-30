@@ -13,12 +13,20 @@
  */
 
 /**
- * 全局中间件
- * BuildAdmin 的 ThinkPHP 风格中间件链由 app\middleware\ThinkPipeline 统一驱动：
- * Throttle → AllowCrossDomain → AdminLog（仅 admin）→ LoadLangPack
+ * Webman 原生多应用中间件配置
+ * 执行顺序：全局中间件 -> 应用中间件（admin / api）
  */
 return [
     '' => [
-        \app\middleware\ThinkPipeline::class,
+        \app\middleware\Throttle::class,
+    ],
+    'admin' => [
+        \app\common\middleware\AllowCrossDomain::class,
+        \app\common\middleware\AdminLog::class,
+        \app\middleware\LoadLangPack::class,
+    ],
+    'api' => [
+        \app\common\middleware\AllowCrossDomain::class,
+        \app\middleware\LoadLangPack::class,
     ],
 ];
