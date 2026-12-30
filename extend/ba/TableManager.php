@@ -118,7 +118,7 @@ class TableManager
      */
     public static function isMultiDatabase(): bool
     {
-        return count(config("database.connections")) > 1;
+        return count(config('think-orm.connections')) > 1;
     }
 
     /**
@@ -129,7 +129,7 @@ class TableManager
     public static function getConnection(?string $source = null): string
     {
         if (!$source || $source === 'default') {
-            return config('database.default');
+            return config('think-orm.default');
         }
         return $source;
     }
@@ -142,7 +142,7 @@ class TableManager
     public static function getConnectionConfig(?string $connection = null): array
     {
         $connection = self::getConnection($connection);
-        $connection = config("database.connections.$connection");
+        $connection = config("think-orm.connections.$connection");
         if (!is_array($connection)) {
             throw new Exception('Database connection configuration error');
         }
@@ -174,7 +174,7 @@ class TableManager
         // 数据库为懒连接，执行 sql 命令为 $db 实例连接数据库
         $db->query('SELECT 1');
 
-        $table = config('database.migration_table', 'migrations');
+        $table = config('think-orm.migration_table', 'migrations');
         return [
             'adapter'         => $config['type'],
             'connection'      => $db->getPdo(),

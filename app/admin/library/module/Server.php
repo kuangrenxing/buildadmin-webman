@@ -242,7 +242,7 @@ class Server
 
                 $tempLine .= $line;
                 if (str_ends_with(trim($line), ';')) {
-                    $tempLine = str_ireplace('__PREFIX__', config('database.connections.mysql.prefix'), $tempLine);
+                    $tempLine = str_ireplace('__PREFIX__', config('think-orm.connections.mysql.prefix'), $tempLine);
                     $tempLine = str_ireplace('INSERT INTO ', 'INSERT IGNORE INTO ', $tempLine);
                     try {
                         Db::execute($tempLine);

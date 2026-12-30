@@ -283,7 +283,7 @@ class Helper
             return $data['id'];
         }
 
-        $connection = $data['table']['databaseConnection'] ?: config('database.default');
+        $connection = $data['table']['databaseConnection'] ?: config('think-orm.default');
         $log        = CrudLog::create([
             'table_name' => $data['table']['name'],
             'comment'    => $data['table']['comment'],
@@ -1050,7 +1050,7 @@ class Helper
         $options = [
             'name' => $modelData['name'],
         ];
-        if ($modelData['connection'] && $modelData['connection'] != config('database.default')) {
+        if ($modelData['connection'] && $modelData['connection'] != config('think-orm.default')) {
             $options['connection'] = $modelData['connection'];
         }
         if ($tablePk != 'id') {

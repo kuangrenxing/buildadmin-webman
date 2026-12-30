@@ -636,7 +636,7 @@ class Install extends Api
     private function connectDb(array $database, bool $returnPdo = false): array
     {
         try {
-            $dbConfig = config('database');
+            $dbConfig = config('think-orm');
             $mysqlConfig = array_merge($dbConfig['connections']['mysql'], $database);
             // 使用独立 DbManager 测试新连接，不修改常驻进程全局配置
             $manager = new \think\DbManager();

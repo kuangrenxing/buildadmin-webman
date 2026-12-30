@@ -76,7 +76,7 @@ class Ajax extends Backend
     public function getDatabaseConnectionList(): void
     {
         $quickSearch     = $this->request->get("quickSearch/s", '');
-        $connections     = config('database.connections');
+        $connections     = config('think-orm.connections');
         $desensitization = [];
         foreach ($connections as $key => $connection) {
             $connection        = TableManager::getConnectionConfig($key);
