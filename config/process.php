@@ -21,8 +21,12 @@ global $argv;
 return [
     'webman' => [
         'handler' => Http::class,
-        'listen' => 'http://0.0.0.0:8787',
-        'count' => cpu_count() * 4,
+        // 生产建议绑定 127.0.0.1 并通过 docs/nginx.conf.example 反向代理；
+        // 需要直接对外监听时设置 WEBMAN_LISTEN=http://0.0.0.0:8787
+        'listen' => getenv('WEBMAN_LISTEN') ?: 'http://127.0.0.1:8787',
+        'count' => (int)(getenv('WEBMAN_COUNT') ?: max(1, cpu_count())),
+        // 单个 worker 处理指定请求数后由主进程拉起新进程，兜底防止缓慢内存增长（仅 Linux 生效）
+        'max_requests' => (int)(getenv('WEBMAN_MAX_REQUESTS') ?: 1000000),
         'user' => '',
         'group' => '',
         'reusePort' => false,
