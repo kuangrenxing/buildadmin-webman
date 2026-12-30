@@ -208,9 +208,9 @@ class Auth extends \ba\Auth
             'group_id'        => $group,
             'nickname'        => $nickname,
             'join_ip'         => $ip,
-            'join_time'       => $time,
+            'join_time'       => date('Y-m-d H:i:s', $time),
             'last_login_ip'   => $ip,
-            'last_login_time' => $time,
+            'last_login_time' => date('Y-m-d H:i:s', $time),
             'status'          => 'enable', // 状态:enable=启用,disable=禁用,使用 string 存储可以自定义其他状态
         ];
         $data = array_merge($params, $data);
@@ -275,7 +275,7 @@ class Auth extends \ba\Auth
         $userLoginRetry = config('buildadmin.user_login_retry');
         if ($userLoginRetry && $this->model->last_login_time) {
             // 重置失败次数
-            if ($this->model->login_failure > 0 && time() - $this->model->last_login_time >= 86400) {
+            if ($this->model->login_failure > 0 && time() - strtotime((string)$this->model->last_login_time) >= 86400) {
                 $this->model->login_failure = 0;
                 $this->model->save();
 
@@ -349,7 +349,7 @@ class Auth extends \ba\Auth
         $this->model->startTrans();
         try {
             $this->model->login_failure   = 0;
-            $this->model->last_login_time = time();
+            $this->model->last_login_time = date('Y-m-d H:i:s');
             $this->model->last_login_ip   = request()->ip();
             $this->model->save();
             $this->loginEd = true;
@@ -377,7 +377,7 @@ class Auth extends \ba\Auth
         $this->model->startTrans();
         try {
             $this->model->login_failure++;
-            $this->model->last_login_time = time();
+            $this->model->last_login_time = date('Y-m-d H:i:s');
             $this->model->last_login_ip   = request()->ip();
             $this->model->save();
             $this->model->commit();

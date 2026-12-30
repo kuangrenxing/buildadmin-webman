@@ -108,7 +108,7 @@ class Captcha
 
         // 清理过期的验证码
         Db::name('captcha')
-            ->where('expire_time', '<', time())
+            ->where('expire_time', '<', date('Y-m-d H:i:s'))
             ->delete();
     }
 
@@ -164,7 +164,7 @@ class Captcha
         }
 
         // 验证码过期
-        if (time() > $seCode['expire_time']) {
+        if (time() > strtotime((string)$seCode['expire_time'])) {
             Db::name('captcha')->where('key', $key)->delete();
             return false;
         }
@@ -200,8 +200,8 @@ class Captcha
                 'key'         => $key,
                 'code'        => $code,
                 'captcha'     => $captcha,
-                'create_time' => $nowTime,
-                'expire_time' => $nowTime + $this->expire
+                'create_time' => date('Y-m-d H:i:s', $nowTime),
+                'expire_time' => date('Y-m-d H:i:s', $nowTime + $this->expire)
             ]);
         return $captcha;
     }
@@ -272,7 +272,7 @@ class Captcha
         $captcha = Db::name('captcha')->where('key', $key)->find();
 
         // 绘验证码
-        if ($captcha && strlen($captcha['code']) == self::GRAPHIC_CAPTCHA && $nowTime <= $captcha['expire_time']) {
+        if ($captcha && strlen($captcha['code']) == self::GRAPHIC_CAPTCHA && $nowTime <= strtotime((string)$captcha['expire_time'])) {
             $this->writeText($captcha['captcha']);
         } else {
             $captcha = $this->writeText();
@@ -283,8 +283,8 @@ class Captcha
                 'key'         => $key,
                 'code'        => $code,
                 'captcha'     => strtoupper(implode('', $captcha)),
-                'create_time' => $nowTime,
-                'expire_time' => $nowTime + $this->expire
+                'create_time' => date('Y-m-d H:i:s', $nowTime),
+                'expire_time' => date('Y-m-d H:i:s', $nowTime + $this->expire)
             ]);
         }
 

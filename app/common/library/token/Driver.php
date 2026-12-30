@@ -80,11 +80,15 @@ abstract class Driver
     }
 
     /**
-     * @param int $expireTime
+     * @param string|int|null $expireTime DATETIME 字符串或秒级时间戳（兼容历史数据）
      * @return int
      */
-    protected function getExpiredIn(int $expireTime): int
+    protected function getExpiredIn(string|int|null $expireTime): int
     {
-        return $expireTime ? max(0, $expireTime - time()) : 365 * 86400;
+        if (empty($expireTime)) {
+            return 365 * 86400;
+        }
+        $timestamp = is_numeric($expireTime) ? (int)$expireTime : strtotime((string)$expireTime);
+        return $timestamp ? max(0, $timestamp - time()) : 365 * 86400;
     }
 }

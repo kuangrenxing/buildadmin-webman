@@ -182,7 +182,7 @@ class Auth extends \ba\Auth
         $adminLoginRetry = config('buildadmin.admin_login_retry');
         if ($adminLoginRetry && $lastLoginTime) {
             // 重置失败次数
-            if ($this->model->login_failure > 0 && time() - $lastLoginTime >= 86400) {
+            if ($this->model->login_failure > 0 && time() - strtotime((string)$lastLoginTime) >= 86400) {
                 $this->model->login_failure = 0;
                 $this->model->save();
 
@@ -236,7 +236,7 @@ class Auth extends \ba\Auth
         $this->model->startTrans();
         try {
             $this->model->login_failure   = 0;
-            $this->model->last_login_time = time();
+            $this->model->last_login_time = date('Y-m-d H:i:s');
             $this->model->last_login_ip   = request()->ip();
             $this->model->save();
             $this->loginEd = true;
@@ -264,7 +264,7 @@ class Auth extends \ba\Auth
         $this->model->startTrans();
         try {
             $this->model->login_failure++;
-            $this->model->last_login_time = time();
+            $this->model->last_login_time = date('Y-m-d H:i:s');
             $this->model->last_login_ip   = request()->ip();
             $this->model->save();
             $this->model->commit();

@@ -225,8 +225,11 @@ class Token
      */
     public function tokenExpirationCheck(array $token): void
     {
-        if (isset($token['expire_time']) && $token['expire_time'] <= time()) {
-            throw new TokenExpirationException();
+        if (!empty($token['expire_time'])) {
+            $expireTime = is_numeric($token['expire_time']) ? (int)$token['expire_time'] : strtotime((string)$token['expire_time']);
+            if ($expireTime && $expireTime <= time()) {
+                throw new TokenExpirationException();
+            }
         }
     }
 }

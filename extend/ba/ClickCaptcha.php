@@ -84,7 +84,7 @@ class ClickCaptcha
         $this->config = array_merge($clickConfig, $this->config, $config);
 
         // 清理过期的验证码
-        Db::name('captcha')->where('expire_time', '<', time())->delete();
+        Db::name('captcha')->where('expire_time', '<', date('Y-m-d H:i:s'))->delete();
     }
 
     /**
@@ -154,8 +154,8 @@ class ClickCaptcha
                 'key'         => md5($id),
                 'code'        => md5(implode(',', $text)),
                 'captcha'     => json_encode($textArr, JSON_UNESCAPED_UNICODE),
-                'create_time' => $nowTime,
-                'expire_time' => $nowTime + $this->expire
+                'create_time' => date('Y-m-d H:i:s', $nowTime),
+                'expire_time' => date('Y-m-d H:i:s', $nowTime + $this->expire)
             ]);
 
         // 输出图片
@@ -203,7 +203,7 @@ class ClickCaptcha
         $captcha = Db::name('captcha')->where('key', $key)->find();
         if ($captcha) {
             // 验证码过期
-            if (time() > $captcha['expire_time']) {
+            if (time() > strtotime((string)$captcha['expire_time'])) {
                 Db::name('captcha')->where('key', $key)->delete();
                 return false;
             }
@@ -242,7 +242,7 @@ class ClickCaptcha
             }
             if ($unset) {
                 // 原子消费，并发校验时仅第一路删除命中，其余视为已消费直接返回 false
-                $affectedRows = Db::name('captcha')->where('key', $key)->where('expire_time', '>', time())->delete();
+                $affectedRows = Db::name('captcha')->where('key', $key)->where('expire_time', '>', date('Y-m-d H:i:s'))->delete();
                 if (!$affectedRows) {
                     return false;
                 }

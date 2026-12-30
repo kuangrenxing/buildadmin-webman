@@ -229,18 +229,24 @@ class Backend extends Api
                 $fieldName = $mainTableAlias . $field['field'];
             }
 
-            // 日期时间
+            // 日期时间（DATETIME 字段直接使用 Y-m-d H:i:s 字符串比较，避免 strtotime 转时间戳）
             if (isset($field['render']) && $field['render'] == 'datetime') {
                 if ($field['operator'] == 'RANGE') {
                     $datetimeArr = explode(',', $field['val']);
                     if (!isset($datetimeArr[1])) {
                         continue;
                     }
-                    $datetimeArr = array_filter(array_map("strtotime", $datetimeArr));
-                    $where[]     = [$fieldName, str_replace('RANGE', 'BETWEEN', $field['operator']), $datetimeArr];
+                    $datetimeArr = array_values(array_filter(array_map('trim', $datetimeArr)));
+                    if (count($datetimeArr) < 2) {
+                        continue;
+                    }
+                    $where[] = [$fieldName, str_replace('RANGE', 'BETWEEN', $field['operator']), $datetimeArr];
                     continue;
                 }
-                $where[] = [$fieldName, '=', strtotime($field['val'])];
+                if ($field['val'] === '') {
+                    continue;
+                }
+                $where[] = [$fieldName, '=', $field['val']];
                 continue;
             }
 

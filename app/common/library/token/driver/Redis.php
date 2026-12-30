@@ -60,13 +60,13 @@ class Redis extends Driver
         if (is_null($expire)) {
             $expire = $this->options['expire'];
         }
-        $expireTime = $expire !== 0 ? time() + $expire : 0;
+        $expireTime = $expire !== 0 ? date('Y-m-d H:i:s', time() + $expire) : null;
         $token      = $this->getEncryptedToken($token);
         $tokenInfo  = [
             'token'       => $token,
             'type'        => $type,
             'user_id'     => $userId,
-            'create_time' => time(),
+            'create_time' => date('Y-m-d H:i:s'),
             'expire_time' => $expireTime,
         ];
         $tokenInfo  = json_encode($tokenInfo, JSON_UNESCAPED_UNICODE);
@@ -93,7 +93,7 @@ class Redis extends Driver
         $data = json_decode($data, true);
 
         $data['token']      = $token; // 返回未加密的token给客户端使用
-        $data['expires_in'] = $this->getExpiredIn($data['expire_time'] ?? 0); // 过期时间
+        $data['expires_in'] = $this->getExpiredIn($data['expire_time'] ?? null); // 过期时间
         return $data;
     }
 
@@ -103,7 +103,7 @@ class Redis extends Driver
     public function check(string $token, string $type, int $userId): bool
     {
         $data = $this->get($token);
-        if (!$data || ($data['expire_time'] && $data['expire_time'] <= time())) return false;
+        if (!$data || ($data['expire_time'] && strtotime((string)$data['expire_time']) <= time())) return false;
         return $data['type'] == $type && $data['user_id'] == $userId;
     }
 

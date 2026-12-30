@@ -415,6 +415,9 @@ class Helper
         if ($field['defaultType'] != 'NONE' && !in_array($conciseType, $noDefaultValueFields)) {
             $phinxColumnOptions['default'] = self::analyseFieldDefault($field);
         }
+        if ($field['name'] === self::$updateTimeField && ($field['default'] ?? '') === 'CURRENT_TIMESTAMP') {
+            $phinxColumnOptions['update'] = 'CURRENT_TIMESTAMP';
+        }
 
         $phinxColumnOptions['null']     = (bool)$field['null'];
         $phinxColumnOptions['comment']  = $field['comment'];
@@ -776,6 +779,10 @@ class Helper
                 $defaultType = 'EMPTY STRING';
             } elseif (!$isNullAble && is_null($item['COLUMN_DEFAULT'])) {
                 $defaultType = 'NONE';
+            } elseif ($item['COLUMN_DEFAULT'] === 'CURRENT_TIMESTAMP') {
+                // 数据库函数默认值，不作为表单输入默认值
+                $defaultType = 'CURRENT_TIMESTAMP';
+                $default     = 'CURRENT_TIMESTAMP';
             } else {
                 $defaultType = 'INPUT';
                 $default     = $item['COLUMN_DEFAULT'];
@@ -888,7 +895,7 @@ class Helper
         } elseif ($column['COLUMN_NAME'] == 'weigh') {
             return 'weigh';
         } elseif (in_array($column['COLUMN_NAME'], ['createtime', 'updatetime', 'create_time', 'update_time'])) {
-            return 'timestamp';
+            return in_array(strtolower((string)($column['DATA_TYPE'] ?? '')), ['datetime', 'timestamp']) ? 'datetime' : 'timestamp';
         }
         foreach (self::$inputTypeRule as $item) {
             $typeBool       = true;

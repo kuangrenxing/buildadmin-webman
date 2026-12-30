@@ -13,7 +13,7 @@ use think\model\relation\BelongsTo;
  * Attachment模型
  * @property string url              文件物理路径
  * @property int    quote            上传(引用)次数
- * @property int    last_upload_time 最后上传时间
+ * @property string last_upload_time 最后上传时间
  */
 class Attachment extends Model
 {
@@ -73,7 +73,7 @@ class Attachment extends Model
                 return true;
             } else {
                 $repeat->quote++;
-                $repeat->last_upload_time = time();
+                $repeat->last_upload_time = date('Y-m-d H:i:s');
                 $repeat->save();
                 return false;
             }
@@ -90,7 +90,7 @@ class Attachment extends Model
 
         if (!$model->last_upload_time) {
             $model->quote            = 1;
-            $model->last_upload_time = time();
+            $model->last_upload_time = date('Y-m-d H:i:s');
             $model->save();
         }
     }

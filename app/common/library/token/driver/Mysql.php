@@ -44,13 +44,13 @@ class Mysql extends Driver
         if (is_null($expire)) {
             $expire = $this->options['expire'];
         }
-        $expireTime = $expire !== 0 ? time() + $expire : 0;
+        $expireTime = $expire !== 0 ? date('Y-m-d H:i:s', time() + $expire) : null;
         $token      = $this->getEncryptedToken($token);
         $this->handler->insert([
             'token'       => $token,
             'type'        => $type,
             'user_id'     => $userId,
-            'create_time' => time(),
+            'create_time' => date('Y-m-d H:i:s'),
             'expire_time' => $expireTime,
         ]);
 
@@ -59,7 +59,7 @@ class Mysql extends Driver
         $lastCacheCleanupTime = Cache::get('last_cache_cleanup_time');
         if (!$lastCacheCleanupTime || $lastCacheCleanupTime < $time - 172800) {
             Cache::set('last_cache_cleanup_time', $time);
-            $this->handler->where('expire_time', '<', time())->where('expire_time', '>', 0)->delete();
+            $this->handler->where('expire_time', '<', date('Y-m-d H:i:s'))->delete();
         }
         return true;
     }
@@ -75,7 +75,7 @@ class Mysql extends Driver
         }
 
         $data['token']      = $token; // 返回未加密的token给客户端使用
-        $data['expires_in'] = $this->getExpiredIn($data['expire_time'] ?? 0); // 返回剩余有效时间
+        $data['expires_in'] = $this->getExpiredIn($data['expire_time'] ?? null); // 返回剩余有效时间
         return $data;
     }
 
@@ -85,7 +85,7 @@ class Mysql extends Driver
     public function check(string $token, string $type, int $userId): bool
     {
         $data = $this->get($token);
-        if (!$data || ($data['expire_time'] && $data['expire_time'] <= time())) return false;
+        if (!$data || ($data['expire_time'] && strtotime((string)$data['expire_time']) <= time())) return false;
         return $data['type'] == $type && $data['user_id'] == $userId;
     }
 

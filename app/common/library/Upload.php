@@ -303,7 +303,7 @@ class Upload
             ->find();
         if ($attachment && $driver->exists($attachment->url)) {
             $attachment->quote++;
-            $attachment->last_upload_time = time();
+            $attachment->last_upload_time = date('Y-m-d H:i:s');
         } else {
             $driver->save($this->file, $saveName);
             $attachment = new Attachment();

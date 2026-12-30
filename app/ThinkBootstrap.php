@@ -17,24 +17,11 @@ class ThinkBootstrap implements Bootstrap
 {
     public static function start($worker): void
     {
-        // ThinkORM v4 按字段类型决定自动时间戳格式，BuildAdmin 表结构统一使用 biginteger 时间戳，
-        // 这里通过模型 maker 将 create_time / update_time 的写入类型统一为 int（仅在 worker 启动时注册一次）
+        // 所有时间字段已统一为 DATETIME，并由数据库维护默认值与自动更新：
+        // create_time DEFAULT CURRENT_TIMESTAMP、update_time DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        // 关闭 ThinkORM 自动时间戳，避免 ORM 写入 int 或带微秒的字符串覆盖数据库默认值（仅在 worker 启动时注册一次）
         \think\Model::maker(function (\think\Model $model): void {
-            // think-orm v4 默认开启自动时间戳；BuildAdmin 仅在显式声明 autoWriteTimestamp 的模型启用
-            if (!property_exists($model, 'autoWriteTimestamp')) {
-                $model->setOption('autoWriteTimestamp', false);
-            }
-
-            $type = $model->getOption('type', []);
-            if (!is_array($type)) {
-                $type = [];
-            }
-            foreach (['create_time', 'update_time'] as $field) {
-                if (!isset($type[$field])) {
-                    $type[$field] = 'int';
-                }
-            }
-            $model->setOption('type', $type);
+            $model->setOption('autoWriteTimestamp', false);
         });
 
         // 注册模块服务（AppInit 监听等）

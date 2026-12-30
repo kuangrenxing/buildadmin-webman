@@ -31,8 +31,8 @@ class Account extends Frontend
         $score     = $money = $days = [];
         for ($i = 0; $i < 7; $i++) {
             $days[$i]    = date("Y-m-d", $sevenDays + ($i * 86400));
-            $tempToday0  = strtotime($days[$i]);
-            $tempToday24 = strtotime('+1 day', $tempToday0) - 1;
+            $tempToday0  = date('Y-m-d H:i:s', strtotime($days[$i]));
+            $tempToday24 = date('Y-m-d H:i:s', strtotime('+1 day', strtotime($days[$i])) - 1);
             $score[$i]   = UserScoreLog::where('user_id', $this->auth->id)
                 ->where('create_time', 'BETWEEN', $tempToday0 . ',' . $tempToday24)
                 ->sum('score');

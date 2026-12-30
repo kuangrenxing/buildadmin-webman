@@ -68,7 +68,7 @@ class Common extends Api
         $refreshToken = $this->request->post('refreshToken');
         $refreshToken = Token::get($refreshToken);
 
-        if (!$refreshToken || $refreshToken['expire_time'] < time()) {
+        if (!$refreshToken || ($refreshToken['expire_time'] && strtotime((string)$refreshToken['expire_time']) < time())) {
             $this->error(__('Login expired, please login again.'));
         }
 
