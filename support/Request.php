@@ -409,7 +409,7 @@ class Request extends WebmanRequest
             'd', 'i' => (int)$value,
             'f'     => (float)$value,
             'b'     => (bool)$value,
-            'a'     => is_array($value) ? $value : (array)$value,
+            'a'     => is_array($value) ? $value : (is_string($value) && is_array($decoded = json_decode($value, true)) ? $decoded : (array)$value),
             default => $value,
         };
     }
