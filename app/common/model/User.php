@@ -2,8 +2,6 @@
 
 namespace app\common\model;
 
-use think\Model;
-
 /**
  * 会员公共模型
  * @property int    $id              会员ID
@@ -16,13 +14,18 @@ use think\Model;
  * @property string $mobile          会员手机号
  * @property string $status          状态:enable=启用,disable=禁用,...(string存储，可自定义其他)
  */
-class User extends Model
+class User extends BaseModel
 {
-    protected $autoWriteTimestamp = true;
+    protected function getOptions(): array
+    {
+        return [
+            'name' => 'user',
+        ];
+    }
 
     public function getAvatarAttr($value): string
     {
-        return full_url($value, false, config('buildadmin.default_avatar'));
+        return full_url((string)$value, false, config('buildadmin.default_avatar'));
     }
 
     public function setAvatarAttr($value): string
@@ -37,7 +40,7 @@ class User extends Model
 
     public function getMoneyAttr($value): string
     {
-        return bcdiv($value, 100, 2);
+        return bcdiv((string)($value ?? 0), 100, 2);
     }
 
     /**
@@ -46,6 +49,6 @@ class User extends Model
      */
     public function setMoneyAttr($value): string
     {
-        return bcmul($value, 100, 2);
+        return bcmul((string)($value ?? 0), 100, 2);
     }
 }

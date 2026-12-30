@@ -2,15 +2,20 @@
 
 namespace app\admin\model;
 
-use think\model;
+use app\common\model\BaseModel;
 
 /**
  * UserRule 模型
  * @property int $status 状态:0=禁用,1=启用
  */
-class UserRule extends model
+class UserRule extends BaseModel
 {
-    protected $autoWriteTimestamp = true;
+    protected function getOptions(): array
+    {
+        return [
+            'name' => 'user_rule',
+        ];
+    }
 
     protected static function onAfterInsert($model): void
     {

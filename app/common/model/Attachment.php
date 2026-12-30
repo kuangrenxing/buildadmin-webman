@@ -3,7 +3,6 @@
 namespace app\common\model;
 
 use Throwable;
-use think\Model;
 use Webman\Event\Event;
 use app\admin\model\Admin;
 use app\common\library\Upload;
@@ -15,15 +14,18 @@ use think\model\relation\BelongsTo;
  * @property int    quote            上传(引用)次数
  * @property string last_upload_time 最后上传时间
  */
-class Attachment extends Model
+class Attachment extends BaseModel
 {
-    protected $autoWriteTimestamp = true;
-    protected $updateTime         = false;
-
-    protected $append = [
-        'suffix',
-        'full_url'
-    ];
+    protected function getOptions(): array
+    {
+        return [
+            'name'   => 'attachment',
+            'append' => [
+                'suffix',
+                'full_url',
+            ],
+        ];
+    }
 
     /**
      * 上传类实例（模型实例级，避免常驻进程中静态属性持有请求期对象）

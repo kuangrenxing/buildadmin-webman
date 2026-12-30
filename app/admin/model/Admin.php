@@ -2,7 +2,7 @@
 
 namespace app\admin\model;
 
-use think\Model;
+use app\common\model\BaseModel;
 use think\facade\Db;
 
 /**
@@ -19,20 +19,18 @@ use think\facade\Db;
  * @property string $salt            密码盐（废弃待删）
  * @property string $status          状态:enable=启用,disable=禁用,...(string存储，可自定义其他)
  */
-class Admin extends Model
+class Admin extends BaseModel
 {
-    /**
-     * @var string 自动写入时间戳
-     */
-    protected $autoWriteTimestamp = true;
-
-    /**
-     * 追加属性
-     */
-    protected $append = [
-        'group_arr',
-        'group_name_arr',
-    ];
+    protected function getOptions(): array
+    {
+        return [
+            'name'   => 'admin',
+            'append' => [
+                'group_arr',
+                'group_name_arr',
+            ],
+        ];
+    }
 
     public function getGroupArrAttr($value, $row): array
     {
@@ -51,7 +49,7 @@ class Admin extends Model
 
     public function getAvatarAttr($value): string
     {
-        return full_url($value, false, config('buildadmin.default_avatar'));
+        return full_url((string)$value, false, config('buildadmin.default_avatar'));
     }
 
     public function setAvatarAttr($value): string

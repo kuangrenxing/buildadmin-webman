@@ -3,11 +3,17 @@
 namespace app\common\model;
 
 use Throwable;
-use think\Model;
 use app\admin\model\Config as adminConfigModel;
 
-class Config extends Model
+class Config extends BaseModel
 {
+    protected function getOptions(): array
+    {
+        return [
+            'name' => 'config',
+        ];
+    }
+
     /**
      * 添加系统配置分组
      * @throws Throwable

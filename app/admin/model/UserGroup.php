@@ -2,12 +2,17 @@
 
 namespace app\admin\model;
 
-use think\Model;
+use app\common\model\BaseModel;
 
 /**
  * UserGroup 模型
  */
-class UserGroup extends Model
+class UserGroup extends BaseModel
 {
-    protected $autoWriteTimestamp = true;
+    protected function getOptions(): array
+    {
+        return [
+            'name' => 'user_group',
+        ];
+    }
 }

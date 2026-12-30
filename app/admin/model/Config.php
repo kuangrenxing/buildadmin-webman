@@ -3,7 +3,7 @@
 namespace app\admin\model;
 
 use Throwable;
-use think\Model;
+use app\common\model\BaseModel;
 use support\Cache;
 
 /**
@@ -13,16 +13,22 @@ use support\Cache;
  * @property mixed $extend
  * @property mixed $allow_del
  */
-class Config extends Model
+class Config extends BaseModel
 {
     public static string $cacheTag = 'sys_config';
 
-    protected $append = [
-        'value',
-        'content',
-        'extend',
-        'input_extend',
-    ];
+    protected function getOptions(): array
+    {
+        return [
+            'name'   => 'config',
+            'append' => [
+                'value',
+                'content',
+                'extend',
+                'input_extend',
+            ],
+        ];
+    }
 
     protected array $jsonDecodeType = ['checkbox', 'array', 'selects'];
     protected array $needContent    = ['radio', 'checkbox', 'select', 'selects'];

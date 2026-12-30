@@ -2,18 +2,20 @@
 
 namespace app\admin\model;
 
-use think\Model;
+use app\common\model\BaseModel;
 
 /**
  * SensitiveData 模型
  */
-class SensitiveData extends Model
+class SensitiveData extends BaseModel
 {
-    protected $name = 'security_sensitive_data';
-
-    protected $autoWriteTimestamp = true;
-
-    protected $type = [
-        'data_fields' => 'array',
-    ];
+    protected function getOptions(): array
+    {
+        return [
+            'name' => 'security_sensitive_data',
+            'type' => [
+                'data_fields' => 'array',
+            ],
+        ];
+    }
 }

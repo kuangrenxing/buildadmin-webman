@@ -2,14 +2,17 @@
 
 namespace app\admin\model;
 
-use think\Model;
+use app\common\model\BaseModel;
 
 /**
  * DataRecycle 模型
  */
-class DataRecycle extends Model
+class DataRecycle extends BaseModel
 {
-    protected $name = 'security_data_recycle';
-
-    protected $autoWriteTimestamp = true;
+    protected function getOptions(): array
+    {
+        return [
+            'name' => 'security_data_recycle',
+        ];
+    }
 }

@@ -2,7 +2,7 @@
 
 namespace app\admin\model;
 
-use think\Model;
+use app\common\model\BaseModel;
 use think\model\relation\BelongsTo;
 
 /**
@@ -10,13 +10,18 @@ use think\model\relation\BelongsTo;
  * @property int    $id      用户ID
  * @property string password 密码密文
  */
-class User extends Model
+class User extends BaseModel
 {
-    protected $autoWriteTimestamp = true;
+    protected function getOptions(): array
+    {
+        return [
+            'name' => 'user',
+        ];
+    }
 
     public function getAvatarAttr($value): string
     {
-        return full_url($value, false, config('buildadmin.default_avatar'));
+        return full_url((string)$value, false, config('buildadmin.default_avatar'));
     }
 
     public function setAvatarAttr($value): string
@@ -26,12 +31,12 @@ class User extends Model
 
     public function getMoneyAttr($value): string
     {
-        return bcdiv($value, 100, 2);
+        return bcdiv((string)($value ?? 0), 100, 2);
     }
 
     public function setMoneyAttr($value): string
     {
-        return bcmul($value, 100, 2);
+        return bcmul((string)($value ?? 0), 100, 2);
     }
 
     public function userGroup(): BelongsTo

@@ -3,7 +3,7 @@
 namespace app\admin\model;
 
 use Throwable;
-use think\model;
+use app\common\model\BaseModel;
 use think\Exception;
 use think\model\relation\BelongsTo;
 
@@ -12,10 +12,14 @@ use think\model\relation\BelongsTo;
  * 1. 创建余额日志自动完成会员余额的添加
  * 2. 创建余额日志时，请开启事务
  */
-class UserMoneyLog extends model
+class UserMoneyLog extends BaseModel
 {
-    protected $autoWriteTimestamp = true;
-    protected $updateTime         = false;
+    protected function getOptions(): array
+    {
+        return [
+            'name' => 'user_money_log',
+        ];
+    }
 
     /**
      * 入库前
@@ -45,32 +49,32 @@ class UserMoneyLog extends model
 
     public function getMoneyAttr($value): string
     {
-        return bcdiv($value, 100, 2);
+        return bcdiv((string)($value ?? 0), 100, 2);
     }
 
     public function setMoneyAttr($value): string
     {
-        return bcmul($value, 100, 2);
+        return bcmul((string)($value ?? 0), 100, 2);
     }
 
     public function getBeforeAttr($value): string
     {
-        return bcdiv($value, 100, 2);
+        return bcdiv((string)($value ?? 0), 100, 2);
     }
 
     public function setBeforeAttr($value): string
     {
-        return bcmul($value, 100, 2);
+        return bcmul((string)($value ?? 0), 100, 2);
     }
 
     public function getAfterAttr($value): string
     {
-        return bcdiv($value, 100, 2);
+        return bcdiv((string)($value ?? 0), 100, 2);
     }
 
     public function setAfterAttr($value): string
     {
-        return bcmul($value, 100, 2);
+        return bcmul((string)($value ?? 0), 100, 2);
     }
 
     public function user(): BelongsTo

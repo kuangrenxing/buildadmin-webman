@@ -2,10 +2,12 @@
 
 namespace app\common\model;
 
-use think\model;
-
-class UserScoreLog extends model
+class UserScoreLog extends BaseModel
 {
-    protected $autoWriteTimestamp = true;
-    protected $updateTime         = false;
+    protected function getOptions(): array
+    {
+        return [
+            'name' => 'user_score_log',
+        ];
+    }
 }

@@ -1004,47 +1004,68 @@ class Helper
         return file_put_contents($path, $content);
     }
 
-    public static function buildModelAppend($append): string
+    /**
+     * 生成 ThinkORM v4 模型选项方法（公共参数由 BaseModel::getBaseOptions() 提供）
+     */
+    public static function buildModelOptions(array $options): string
     {
-        if (!$append) return '';
-        $append = self::buildFormatSimpleArray($append);
-        return "\n" . self::tab() . "// 追加属性" . "\n" . self::tab() . "protected \$append = $append;\n";
-    }
-
-    public static function buildModelFieldType(array $fieldType): string
-    {
-        if (!$fieldType) return '';
         $maxStrLang = 0;
-        foreach ($fieldType as $key => $item) {
-            $strLang    = strlen($key);
-            $maxStrLang = max($strLang, $maxStrLang);
+        foreach (array_keys($options) as $key) {
+            $maxStrLang = max($maxStrLang, strlen((string)$key));
         }
 
-        $str = '';
-        foreach ($fieldType as $key => $item) {
-            $str .= self::tab(2) . "'$key'" . str_pad('=>', ($maxStrLang - strlen($key) + 3), ' ', STR_PAD_LEFT) . " '$item',\n";
+        $lines = [];
+        foreach ($options as $key => $value) {
+            $keyStr = (string)$key;
+            $prefix = self::tab(3) . "'$keyStr'" . str_pad('=>', ($maxStrLang - strlen($keyStr) + 3), ' ', STR_PAD_LEFT) . ' ';
+            if (is_array($value)) {
+                $lines[] = $prefix . '[';
+                $isList  = array_is_list($value);
+                foreach ($value as $k => $item) {
+                    $itemStr = (string)$item;
+                    $quote   = self::getQuote($itemStr);
+                    if ($isList) {
+                        $lines[] = self::tab(4) . (in_array($itemStr, ['undefined', 'false'], true) || is_numeric($itemStr) ? $itemStr : $quote . $itemStr . $quote) . ',';
+                    } else {
+                        $keyQuoted = self::getQuote((string)$k);
+                        $lines[]   = self::tab(4) . $keyQuoted . $k . $keyQuoted . ' => ' . $quote . $itemStr . $quote . ',';
+                    }
+                }
+                $lines[] = self::tab(3) . '],';
+            } else {
+                $lines[] = $prefix . "'" . $value . "',";
+            }
         }
-        return "\n" . self::tab() . "// 字段类型转换" . "\n" . self::tab() . "protected \$type = [\n" . rtrim($str, "\n") . "\n" . self::tab() . "];\n";
+
+        return "\n" . self::tab() . "protected function getOptions(): array\n"
+            . self::tab() . "{\n"
+            . self::tab(2) . "return [\n"
+            . implode("\n", $lines) . "\n"
+            . self::tab(2) . "];\n"
+            . self::tab() . "}\n";
     }
 
     public static function writeModelFile(string $tablePk, array $fieldsMap, array $modelData, array $modelFile): void
     {
+        $options = [
+            'name' => $modelData['name'],
+        ];
         if ($modelData['connection'] && $modelData['connection'] != config('database.default')) {
-            $modelData['connection'] = "\n" . self::tab() . "// 数据库连接配置标识\n" . self::tab() . 'protected $connection = ' . "'{$modelData['connection']}';\n";
-        } else {
-            $modelData['connection'] = '';
+            $options['connection'] = $modelData['connection'];
         }
+        if ($tablePk != 'id') {
+            $options['pk'] = $tablePk;
+        }
+        if ($modelData['append']) {
+            $options['append'] = $modelData['append'];
+        }
+        if ($modelData['fieldType']) {
+            $options['type'] = $modelData['fieldType'];
+        }
+        $modelData['options'] = self::buildModelOptions($options);
 
-        $modelData['pk']                 = $tablePk == 'id' ? '' : "\n" . self::tab() . "// 表主键\n" . self::tab() . 'protected $pk = ' . "'$tablePk';\n";
-        $modelData['autoWriteTimestamp'] = array_key_exists(self::$createTimeField, $fieldsMap) || array_key_exists(self::$updateTimeField, $fieldsMap) ? 'true' : 'false';
-        if ($modelData['autoWriteTimestamp'] == 'true') {
-            $modelData['createTime'] = array_key_exists(self::$createTimeField, $fieldsMap) ? '' : "\n" . self::tab() . "protected \$createTime = false;";
-            $modelData['updateTime'] = array_key_exists(self::$updateTimeField, $fieldsMap) ? '' : "\n" . self::tab() . "protected \$updateTime = false;";
-        }
-        $modelMethodList        = isset($modelData['relationMethodList']) ? array_merge($modelData['methods'], $modelData['relationMethodList']) : $modelData['methods'];
-        $modelData['methods']   = $modelMethodList ? "\n" . implode("\n", $modelMethodList) : '';
-        $modelData['append']    = self::buildModelAppend($modelData['append']);
-        $modelData['fieldType'] = self::buildModelFieldType($modelData['fieldType']);
+        $modelMethodList      = isset($modelData['relationMethodList']) ? array_merge($modelData['methods'], $modelData['relationMethodList']) : $modelData['methods'];
+        $modelData['methods'] = $modelMethodList ? "\n" . implode("\n", $modelMethodList) : '';
 
         // 生成雪花ID？
         if (isset($modelData['beforeInsertMixins']['snowflake'])) {

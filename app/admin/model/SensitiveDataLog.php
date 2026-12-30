@@ -2,18 +2,20 @@
 
 namespace app\admin\model;
 
-use think\Model;
+use app\common\model\BaseModel;
 use think\model\relation\BelongsTo;
 
 /**
  * SensitiveDataLog 模型
  */
-class SensitiveDataLog extends Model
+class SensitiveDataLog extends BaseModel
 {
-    protected $name = 'security_sensitive_data_log';
-
-    protected $autoWriteTimestamp = true;
-    protected $updateTime         = false;
+    protected function getOptions(): array
+    {
+        return [
+            'name' => 'security_sensitive_data_log',
+        ];
+    }
 
     public function sensitive(): BelongsTo
     {

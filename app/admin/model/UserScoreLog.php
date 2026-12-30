@@ -3,7 +3,7 @@
 namespace app\admin\model;
 
 use Throwable;
-use think\model;
+use app\common\model\BaseModel;
 use think\Exception;
 use think\model\relation\BelongsTo;
 
@@ -12,10 +12,14 @@ use think\model\relation\BelongsTo;
  * 1. 创建积分日志自动完成会员积分的添加
  * 2. 创建积分日志时，请开启事务
  */
-class UserScoreLog extends model
+class UserScoreLog extends BaseModel
 {
-    protected $autoWriteTimestamp = true;
-    protected $updateTime         = false;
+    protected function getOptions(): array
+    {
+        return [
+            'name' => 'user_score_log',
+        ];
+    }
 
     /**
      * 入库前

@@ -2,18 +2,20 @@
 
 namespace app\admin\model;
 
-use think\Model;
+use app\common\model\BaseModel;
 use think\model\relation\BelongsTo;
 
 /**
  * DataRecycleLog 模型
  */
-class DataRecycleLog extends Model
+class DataRecycleLog extends BaseModel
 {
-    protected $name = 'security_data_recycle_log';
-
-    protected $autoWriteTimestamp = true;
-    protected $updateTime         = false;
+    protected function getOptions(): array
+    {
+        return [
+            'name' => 'security_data_recycle_log',
+        ];
+    }
 
     public function recycle(): BelongsTo
     {

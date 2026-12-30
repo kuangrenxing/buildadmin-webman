@@ -3,17 +3,21 @@
 namespace app\admin\model;
 
 use Throwable;
-use think\Model;
 use app\admin\library\Auth;
+use app\common\model\BaseModel;
 use think\model\relation\BelongsTo;
 
 /**
  * AdminLog模型
  */
-class AdminLog extends Model
+class AdminLog extends BaseModel
 {
-    protected $autoWriteTimestamp = true;
-    protected $updateTime         = false;
+    protected function getOptions(): array
+    {
+        return [
+            'name' => 'admin_log',
+        ];
+    }
 
     /**
      * 自定义日志标题

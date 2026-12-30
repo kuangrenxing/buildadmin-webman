@@ -2,15 +2,20 @@
 
 namespace app\admin\model;
 
-use think\Model;
+use app\common\model\BaseModel;
 
 /**
  * AdminRule 模型
  * @property int $status 状态:0=禁用,1=启用
  */
-class AdminRule extends Model
+class AdminRule extends BaseModel
 {
-    protected $autoWriteTimestamp = true;
+    protected function getOptions(): array
+    {
+        return [
+            'name' => 'admin_rule',
+        ];
+    }
 
     public function setComponentAttr($value)
     {
