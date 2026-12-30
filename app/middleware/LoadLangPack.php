@@ -10,7 +10,8 @@ use Webman\Http\Request;
 use Webman\Http\Response;
 
 /**
- * ThinkPHP LoadLangPack 中间件兼容实现（Webman 中间件）
+ * 多语言中间件（Webman 原生中间件）
+ * 从请求头/查询参数解析语言，将请求级语言集合存入 support\Context，并加载对应应用语言包
  */
 class LoadLangPack implements MiddlewareInterface
 {
