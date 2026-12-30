@@ -38,4 +38,6 @@ return [
         ],
     ],
     'paginator' => '',
+    // Phinx 迁移记录表（不含前缀，实际表名由 prefix + migration_table 组成，与 bin/migrate.php 保持一致）
+    'migration_table' => 'migrations',
 ];

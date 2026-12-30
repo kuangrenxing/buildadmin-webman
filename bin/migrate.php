@@ -47,7 +47,7 @@ $phinxConfig = [
         'migrations' => $baseDir . '/database/migrations',
     ],
     'environments' => [
-        'default_migration_table' => $prefix . 'migrations',
+        'default_migration_table' => $prefix . ($dbConfig['migration_table'] ?? 'migrations'),
         'default_environment' => 'default',
         'default' => [
             'adapter' => 'mysql',
