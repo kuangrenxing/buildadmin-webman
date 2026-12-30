@@ -39,8 +39,13 @@ class Throttle implements MiddlewareInterface
             return $handler($request);
         }
 
+        $ip     = $request->getRealIp() ?: 'unknown';
+        if (Limiter::isIpWhiteListed($ip)) {
+            return $handler($request);
+        }
+
         $prefix = (string)($config['prefix'] ?? 'throttle_');
-        $key    = $prefix . ($request->getRealIp() ?: 'unknown');
+        $key    = $prefix . $ip;
         $now    = time();
 
         if (!Limiter::attempt($key, $max, $window)) {
