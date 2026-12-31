@@ -43,7 +43,8 @@
 - 采用 Webman 官方多应用默认路由（不使用 `topthink/think-multi-app`，也不存在 `app/Dispatch.php`）。应用包括：`admin`（后台管理）、`api`（会员端 API + 安装器）、`common`（共享基类，不可通过 Web 访问）。
 - `config/app.php` 设置 `controller_suffix => ''`、`controller_reuse => false`、`request_class => support\Request::class`；`config/route.php` 仅定义前端页面路由（`/`、`/index.html`、`/install`）与 `Route::fallback`，不逐个登记业务路由。
 - `/admin/{控制器}/{方法}` 与 `/api/{控制器}/{方法}` 由 Webman 原生默认路由解析，支持多级控制器目录：`/admin/auth/AdminLog/index` -> `app\admin\controller\auth\AdminLog::index`。
-- BuildAdmin 的点号写法（`auth.AdminLog`）与自定义后台入口（`admin_xxxx.php`）在 `support\Request::path()` 中归一化为 Webman 多应用路径，原始 URI 仍保留在 `uri()` 中供访问日志使用。
+- 前端请求 URL 与 CRUD 生成器统一使用斜杠小驼峰路径，如 `/admin/auth/adminLog/index`，与 `ba_admin_rule.name`、`app/admin/lang/{lang}/auth/adminLog.php` 命名保持一致；Webman 原生 `App::getController()` 对路径段大小写不敏感，可正确命中 `app\admin\controller\auth\AdminLog::index`。
+- 旧版 BuildAdmin 点号写法（`auth.AdminLog`）与自定义后台入口（`admin_xxxx.php`）仍在 `support\Request::path()` 中归一化为 Webman 多应用路径，仅作向下兼容保留；原始 URI 仍保留在 `uri()` 中供访问日志使用。
 - `config/exception.php` 注册全局异常处理器 `app\exception\Handler`，继承 `support\exception\Handler`，将 `HttpResponseException` 及业务异常统一渲染为 BuildAdmin JSON 格式 `{code, msg, time, data}`。
 - 启动引导由 `config/bootstrap.php` 加载 `Webman\ThinkOrm\ThinkOrm` 与 `app\ThinkBootstrap`（注册模块服务、通过 `Webman\Event\Event::emit('AppInit', null)` 触发初始化）；进程监听与 worker 配置见 `config/process.php`、`app/process/Http.php`。
 
@@ -148,7 +149,7 @@ Pinia stores 全部位于 `src/stores/`，通过 `pinia-plugin-persistedstate` �
 
 ### HTTP
 
-- `src/utils/axios.ts` 是自定义的 axios 封装。它会自动注入 `batoken`（后台）/ `ba-user-token`（会员）请求头，在收到 **`code === 409`** 时调用 `refreshToken` 并将进行中的请求排队重放，并根据 `code === 302`（重定向）/ `code === 303`（需登录 -> 清除 token 并跳转登录页）进行路由。重复请求会被自动取消。`VITE_AXIOS_BASE_URL` 为后端地址（开发环境 `http://127.0.0.1:8787`，生产环境 `getCurrentDomain`）。当后台入口路径非默认时，axios 会将 `/admin/...` 重写为 `{path}.php/...`，Webman 侧由 `support\Request::path()` 归一化回 `admin` 应用。
+- `src/utils/axios.ts` 是自定义的 axios 封装。它会自动注入 `batoken`（后台）/ `ba-user-token`（会员）请求头，在收到 **`code === 409`** 时调用 `refreshToken` 并将进行中的请求排队重放，并根据 `code === 302`（重定向）/ `code === 303`（需登录 -> 清除 token 并跳转登录页）进行路由。重复请求会被自动取消。`VITE_AXIOS_BASE_URL` 为后端地址（开发环境 `http://127.0.0.1:8787`，生产环境 `getCurrentDomain`）。当后台入口路径非默认时，axios 会将 `/admin/...` 重写为 `{path}.php/...`，Webman 侧由 `support\Request::path()` 归一化回 `admin` 应用。业务接口统一使用斜杠小驼峰（如 `/admin/auth/adminLog/index`），不再使用点号写法。
 - 新增 `API` 请求函数放 `src/api/`，参考 `src\api\common.ts`。
 
 ### 表格
