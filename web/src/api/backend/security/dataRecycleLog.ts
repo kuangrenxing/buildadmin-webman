@@ -1,6 +1,6 @@
 import createAxios from '/@/utils/axios'
 
-export const url = '/admin/security.DataRecycleLog/'
+export const url = '/admin/security/dataRecycleLog/'
 
 export function restore(ids: string[]) {
     return createAxios(

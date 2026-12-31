@@ -4,7 +4,7 @@ import { useSiteConfig } from '/@/stores/siteConfig'
 import createAxios, { getUrl } from '/@/utils/axios'
 import { isAdminApp } from '/@/utils/common'
 
-export const url = '/admin/crud.Crud/'
+export const url = '/admin/crud/crud/'
 
 /**
  * 获取 AI 对话流式接口地址

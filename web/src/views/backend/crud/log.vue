@@ -381,7 +381,7 @@ const optButtons: OptButton[] = [
     },
 ]
 const baTable = new baTableClass(
-    new baTableApi('/admin/crud.Log/'),
+    new baTableApi('/admin/crud/log/'),
     {
         pk: 'id',
         column: [

@@ -1,6 +1,6 @@
 import createAxios from '/@/utils/axios'
 
-export const url = '/admin/security.DataRecycle/'
+export const url = '/admin/security/dataRecycle/'
 
 export function add() {
     return createAxios({

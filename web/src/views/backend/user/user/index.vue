@@ -33,7 +33,7 @@ defineOptions({
 
 const { t } = useI18n()
 const baTable = new baTableClass(
-    new baTableApi('/admin/user.User/'),
+    new baTableApi('/admin/user/user/'),
     {
         column: [
             { type: 'selection', align: 'center', operator: false },

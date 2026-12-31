@@ -2,7 +2,7 @@ import createAxios from '/@/utils/axios'
 
 export function getUserRules() {
     return createAxios({
-        url: '/admin/user.Rule/index',
+        url: '/admin/user/rule/index',
         method: 'get',
     })
 }

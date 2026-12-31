@@ -70,7 +70,7 @@ optBtn[1].popconfirm = {
     title: t('routine.attachment.Files and records will be deleted at the same time Are you sure?'),
 }
 
-const baTable = new baTableClass(new baTableApi('/admin/routine.Attachment/'), {
+const baTable = new baTableClass(new baTableApi('/admin/routine/attachment/'), {
     column: [
         { type: 'selection', align: 'center', operator: false },
         { label: t('Id'), prop: 'id', align: 'center', operator: '=', operatorPlaceholder: t('Id'), width: 70 },

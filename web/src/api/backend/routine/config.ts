@@ -1,6 +1,6 @@
 import createAxios from '/@/utils/axios'
 
-export const url = '/admin/routine.Config/'
+export const url = '/admin/routine/config/'
 
 export const actionUrl = new Map([
     ['index', url + 'index'],

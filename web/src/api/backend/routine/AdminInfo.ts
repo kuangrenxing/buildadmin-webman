@@ -1,11 +1,11 @@
 import createAxios from '/@/utils/axios'
 
-export const url = '/admin/routine.AdminInfo/'
+export const url = '/admin/routine/adminInfo/'
 
 export const actionUrl = new Map([
     ['index', url + 'index'],
     ['edit', url + 'edit'],
-    ['log', '/admin/auth.AdminLog/index'],
+    ['log', '/admin/auth/adminLog/index'],
 ])
 
 export function index() {

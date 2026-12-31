@@ -38,7 +38,7 @@ const formRef = useTemplateRef('formRef')
 const tableRef = useTemplateRef('tableRef')
 
 const baTable = new baTableClass(
-    new baTableApi('/admin/user.Group/'),
+    new baTableApi('/admin/user/group/'),
     {
         column: [
             { type: 'selection', align: 'center', operator: false },

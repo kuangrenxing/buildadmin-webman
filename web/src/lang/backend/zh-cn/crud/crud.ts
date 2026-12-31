@@ -11,7 +11,7 @@ export default {
     step: '步进值',
     rows: '行数',
     'api url': '数据接口URL',
-    'api url example': '比如: /admin/user.User/index',
+    'api url example': '比如: /admin/user/user/index',
     'remote-pk': '远程下拉 value 字段',
     'remote-field': '远程下拉 label 字段',
     'remote-url': '远程下拉数据接口 URL',

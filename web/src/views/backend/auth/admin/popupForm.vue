@@ -51,7 +51,7 @@
                             multiple: true,
                             params: { isTree: true, absoluteAuth: adminInfo.id == baTable.form.items!.id ? 0 : 1 },
                             field: 'name',
-                            remoteUrl: '/admin/auth.Group/index',
+                            remoteUrl: '/admin/auth/group/index',
                             placeholder: t('Click select'),
                         }"
                     />

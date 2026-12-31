@@ -50,7 +50,7 @@
                         :input-attr="{
                             params: { isTree: true, search: [{ field: 'status', val: '1', operator: 'eq' }] },
                             field: 'name',
-                            remoteUrl: '/admin/user.Group/index',
+                            remoteUrl: '/admin/user/group/index',
                         }"
                     />
                     <FormItem :label="t('user.user.avatar')" type="image" v-model="baTable.form.items!.avatar" />

@@ -41,7 +41,7 @@ optButtons[1].display = (row) => {
 }
 
 const baTable = new baTableClass(
-    new baTableApi('/admin/auth.Admin/'),
+    new baTableApi('/admin/auth/admin/'),
     {
         column: [
             { type: 'selection', align: 'center', operator: false },

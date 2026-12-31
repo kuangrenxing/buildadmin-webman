@@ -35,7 +35,7 @@ const { t } = useI18n()
 const tableRef = useTemplateRef('tableRef')
 
 const baTable = new baTableClass(
-    new baTableApi('/admin/user.Rule/'),
+    new baTableApi('/admin/user/rule/'),
     {
         expandAll: false,
         column: [

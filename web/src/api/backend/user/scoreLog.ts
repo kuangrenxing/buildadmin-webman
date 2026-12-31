@@ -1,6 +1,6 @@
 import createAxios from '/@/utils/axios'
 
-export const url = '/admin/user.ScoreLog/'
+export const url = '/admin/user/scoreLog/'
 
 export function add(userId: string) {
     return createAxios({

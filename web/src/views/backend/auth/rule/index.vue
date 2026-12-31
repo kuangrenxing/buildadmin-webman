@@ -45,7 +45,7 @@ const config = useConfig()
 const tableRef = useTemplateRef('tableRef')
 
 const baTable = new baTableClass(
-    new baTableApi('/admin/auth.Rule/'),
+    new baTableApi('/admin/auth/rule/'),
     {
         expandAll: false,
         dblClickNotEditColumn: [undefined, 'keepalive', 'status'],

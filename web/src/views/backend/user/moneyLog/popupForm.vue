@@ -35,7 +35,7 @@
                         :input-attr="{
                             pk: 'user.id',
                             field: 'nickname_text',
-                            remoteUrl: '/admin/user.User/index',
+                            remoteUrl: '/admin/user/user/index',
                             onChange: getAdd,
                         }"
                     />

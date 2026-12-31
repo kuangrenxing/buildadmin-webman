@@ -11,7 +11,7 @@ export default {
     step: 'Step',
     rows: 'Rows',
     'api url': 'api url',
-    'api url example': 'For example: /admin/user.User/index',
+    'api url example': 'For example: /admin/user/user/index',
     'remote-pk': 'value field',
     'remote-field': 'label field',
     'remote-url': 'remote URL',

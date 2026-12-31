@@ -1,6 +1,6 @@
 import createAxios from '/@/utils/axios'
 
-export const url = '/admin/security.SensitiveDataLog/'
+export const url = '/admin/security/sensitiveDataLog/'
 
 export function rollback(ids: string[]) {
     return createAxios(

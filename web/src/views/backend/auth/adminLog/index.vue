@@ -51,7 +51,7 @@ let optButtons: OptButton[] = [
 
 optButtons = concat(optButtons, defaultOptButtons(['delete']))
 
-const baTable = new baTableClass(new baTableApi('/admin/auth.AdminLog/'), {
+const baTable = new baTableClass(new baTableApi('/admin/auth/adminLog/'), {
     column: [
         { type: 'selection', align: 'center', operator: false },
         { label: t('Id'), prop: 'id', align: 'center', operator: '=', operatorPlaceholder: t('Id'), width: 70 },

@@ -1190,7 +1190,7 @@ class Helper
         $indexVueData['tableColumn']           = self::buildTableColumn($indexVueData['tableColumn']);
         $indexVueData['dblClickNotEditColumn'] = self::buildSimpleArray($indexVueData['dblClickNotEditColumn']);
         $controllerFile['path'][]              = $controllerFile['originalLastName'];
-        $indexVueData['controllerUrl']         = '\'/admin/' . ($controllerFile['path'] ? implode('.', $controllerFile['path']) : '') . '/\'';
+        $indexVueData['controllerUrl']         = '\'/admin/' . ($controllerFile['path'] ? implode('/', $controllerFile['path']) : '') . '/\'';
         $indexVueData['componentName']         = ($webViewsDir['path'] ? implode('/', $webViewsDir['path']) . '/' : '') . $webViewsDir['originalLastName'];
         $indexVueContent                       = self::assembleStub('html/index', $indexVueData);
         self::writeFile(root_path() . $webViewsDir['views'] . '/' . 'index.vue', $indexVueContent);

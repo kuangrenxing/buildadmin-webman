@@ -1,6 +1,6 @@
 import createAxios from '/@/utils/axios'
 
-export const url = '/admin/user.MoneyLog/'
+export const url = '/admin/user/moneyLog/'
 
 export function add(userId: string) {
     return createAxios({

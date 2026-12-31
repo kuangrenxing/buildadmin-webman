@@ -48,7 +48,7 @@ const formRef = useTemplateRef('formRef')
 const tableRef = useTemplateRef('tableRef')
 
 const baTable: baTableClass = new baTableClass(
-    new baTableApi('/admin/auth.Group/'),
+    new baTableApi('/admin/auth/group/'),
     {
         expandAll: true,
         dblClickNotEditColumn: [undefined],
